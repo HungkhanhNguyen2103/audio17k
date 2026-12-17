@@ -1394,17 +1394,27 @@
         updateMediaSessionMetadata(chap);
         updateMediaSessionState();
 
+        // Chỉ kiểm tra treo thực sự (không hủy nếu trình duyệt đang tải NETWORK_LOADING)
         clearStallCheck();
         const checkStart = audioEl.currentTime;
         stallCheckTimer = setTimeout(() => {
-          if (!audioEl.paused && !isRecovering && Math.abs(audioEl.currentTime - checkStart) < 0.05 && audioEl.readyState < 3) {
+          const stillLoading = audioEl.networkState === HTMLMediaElement.NETWORK_LOADING;
+          if (!audioEl.paused && !isRecovering && !stillLoading && Math.abs(audioEl.currentTime - checkStart) < 0.05 && audioEl.readyState < 3) {
             if (recoverAttempts < 2) {
               recoverAttempts++;
               recoverAndPlay(resumeAt);
             }
           }
-        }, 2500);
+        }, 8000);
       } catch (err) {
+        // Nếu mới đổi nguồn và trình duyệt báo AbortError vì đang nạp metadata -> chờ canplay rồi phát tiếp (không gọi pause/load làm mất Audio Focus)
+        if (isFreshLoad && err && err.name === 'AbortError') {
+          audioEl.addEventListener('canplay', () => {
+            applyPlaybackRate();
+            audioEl.play().catch(() => {});
+          }, { once: true });
+          return;
+        }
         if (recoverAttempts < 2) {
           recoverAttempts++;
           recoverAndPlay(resumeAt);
@@ -1533,19 +1543,23 @@
       durTime.innerText = savedProg.duration > 0 ? formatTime(savedProg.duration) : "0:00";
       setSliderProgress(savedProg.duration > 0 ? (lastKnownTime / savedProg.duration) * 100 : 0);
 
+      // Gán src trực tiếp (không gọi load() thủ công để tránh ngắt Audio Session khi tự next bài trong nền)
       audioEl.src = chap.url;
-      audioEl.load();
       applyPlaybackRate();
 
+      localStorage.setItem('novel_last_id', chap.id);
+      localStorage.setItem('novel_last_sec', String(lastKnownTime));
+      updateMediaSessionMetadata(chap);
+
       if (autoPlay) {
+        if ('mediaSession' in navigator) {
+          try { navigator.mediaSession.playbackState = 'playing'; } catch (e) {}
+        }
         safePlay(true);
       } else {
         setPlayingUI(false);
+        updateMediaSessionState();
       }
-
-      updateMediaSessionMetadata(chap);
-      updateMediaSessionState();
-      localStorage.setItem('novel_last_id', chap.id);
     }
 
     function togglePlay() {
