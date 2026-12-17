@@ -1604,6 +1604,27 @@
           durTime.innerText = formatTime(audioEl.duration);
           setSliderProgress((audioEl.currentTime / audioEl.duration) * 100);
         }
+        // Đồng bộ chữ thời gian + thanh progress trên card đang phát theo từng giây (khớp 100% với player)
+        if (currentIdx >= 0 && chapters[currentIdx] && pendingSeekTime === null) {
+          const chap = chapters[currentIdx];
+          const li = document.getElementById(`item-${currentIdx}`);
+          if (li) {
+            const prog = getChapterProgress(chap.id);
+            const liveProg = {
+              time: audioEl.currentTime,
+              duration: hasDur ? audioEl.duration : prog.duration,
+              completed: prog.completed
+            };
+            const subEl = li.querySelector('.chap-sub');
+            if (subEl && !liveProg.completed && liveProg.time > 0) {
+              subEl.textContent = liveProg.duration > 0
+                ? `Đang nghe dở • ${formatTime(liveProg.time)} / ${formatTime(liveProg.duration)}`
+                : `Đang nghe dở • ${formatTime(liveProg.time)}`;
+            }
+            const fillEl = li.querySelector('.chap-progress-fill');
+            if (fillEl) fillEl.style.width = `${calcProgressPercent(liveProg)}%`;
+          }
+        }
       }
       if (audioEl.currentTime > 0 && pendingSeekTime === null) {
         lastKnownTime = audioEl.currentTime;
