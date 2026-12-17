@@ -1187,9 +1187,14 @@
     }
 
     function formatTime(secs) {
-      if (isNaN(secs) || secs < 0) return "0:00";
-      const m = Math.floor(secs / 60);
-      const s = Math.floor(secs % 60);
+      if (typeof secs !== 'number' || !isFinite(secs) || secs < 0) return "0:00";
+      const total = Math.floor(secs);
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      if (h > 0) {
+        return `${h}:${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
+      }
       return `${m}:${s < 10 ? '0' : ''}${s}`;
     }
 
@@ -1370,7 +1375,7 @@
       }
     }
 
-    async function safePlay() {
+    async function safePlay(isFreshLoad = false) {
       if (!audioEl.src || currentIdx < 0) {
         if (chapters.length > 0) playTrack(0);
         return;
@@ -1378,7 +1383,7 @@
       const chap = chapters[currentIdx];
       const resumeAt = (audioEl.currentTime > 0 ? audioEl.currentTime : lastKnownTime) || 0;
 
-      if (audioEl.error || audioEl.networkState === HTMLMediaElement.NETWORK_NO_SOURCE || audioEl.readyState === 0) {
+      if (audioEl.error || audioEl.networkState === HTMLMediaElement.NETWORK_NO_SOURCE || (!isFreshLoad && audioEl.readyState === 0)) {
         recoverAndPlay(resumeAt);
         return;
       }
@@ -1522,16 +1527,20 @@
       lastKnownTime = startTime > 0 ? startTime : 0;
       pendingSeekTime = startTime > 0 ? startTime : null;
 
+      // Reset đồng hồ hiển thị ngay khi chuyển chương
+      const savedProg = getChapterProgress(chap.id);
+      curTime.innerText = formatTime(lastKnownTime);
+      durTime.innerText = savedProg.duration > 0 ? formatTime(savedProg.duration) : "0:00";
+      setSliderProgress(savedProg.duration > 0 ? (lastKnownTime / savedProg.duration) * 100 : 0);
+
       audioEl.src = chap.url;
       audioEl.load();
       applyPlaybackRate();
 
       if (autoPlay) {
-        safePlay();
+        safePlay(true);
       } else {
         setPlayingUI(false);
-        curTime.innerText = formatTime(lastKnownTime);
-        setSliderProgress(0);
       }
 
       updateMediaSessionMetadata(chap);
@@ -1588,18 +1597,33 @@
     };
 
     audioEl.ontimeupdate = () => {
-      if (!isSeeking && audioEl.duration) {
-        setSliderProgress((audioEl.currentTime / audioEl.duration) * 100);
+      const hasDur = audioEl.duration && isFinite(audioEl.duration) && audioEl.duration > 0;
+      if (!isSeeking) {
         curTime.innerText = formatTime(audioEl.currentTime);
+        if (hasDur) {
+          durTime.innerText = formatTime(audioEl.duration);
+          setSliderProgress((audioEl.currentTime / audioEl.duration) * 100);
+        }
       }
-      if (audioEl.currentTime > 0) {
+      if (audioEl.currentTime > 0 && pendingSeekTime === null) {
         lastKnownTime = audioEl.currentTime;
-        localStorage.setItem('novel_last_sec', audioEl.currentTime);
+        localStorage.setItem('novel_last_sec', lastKnownTime);
         const now = Date.now();
         if (currentIdx >= 0 && chapters[currentIdx] && now - lastProgressSaveAt >= 3000) {
           lastProgressSaveAt = now;
-          updateChapterProgress(chapters[currentIdx].id, audioEl.currentTime, audioEl.duration, false);
+          updateChapterProgress(chapters[currentIdx].id, audioEl.currentTime, hasDur ? audioEl.duration : 0, false);
         }
+      }
+    };
+
+    audioEl.ondurationchange = () => {
+      if (audioEl.duration && isFinite(audioEl.duration) && audioEl.duration > 0) {
+        durTime.innerText = formatTime(audioEl.duration);
+        if (!isSeeking) {
+          const t = pendingSeekTime !== null ? pendingSeekTime : audioEl.currentTime;
+          setSliderProgress((t / audioEl.duration) * 100);
+        }
+        updateMediaSessionState();
       }
     };
 
@@ -1690,19 +1714,26 @@
     function onSeekInput() {
       isSeeking = true;
       seekSlider.style.setProperty('--progress', seekSlider.value + '%');
-      if (audioEl.duration) {
+      if (audioEl.duration && isFinite(audioEl.duration)) {
         curTime.innerText = formatTime((seekSlider.value / 100) * audioEl.duration);
       }
     }
 
     function onSeekChange() {
-      if (audioEl.duration) {
+      if (audioEl.duration && isFinite(audioEl.duration)) {
         audioEl.currentTime = (seekSlider.value / 100) * audioEl.duration;
         lastKnownTime = audioEl.currentTime;
+        curTime.innerText = formatTime(audioEl.currentTime);
+        if (currentIdx >= 0 && chapters[currentIdx]) {
+          updateChapterProgress(chapters[currentIdx].id, audioEl.currentTime, audioEl.duration, false);
+        }
         updateMediaSessionState();
       }
       isSeeking = false;
     }
+
+    seekSlider.addEventListener('pointerup', () => { isSeeking = false; });
+    seekSlider.addEventListener('touchend', () => { isSeeking = false; });
 
     function seekRelative(secs) {
       if (audioEl.duration) {
