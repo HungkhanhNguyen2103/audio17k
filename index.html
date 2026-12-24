@@ -1450,7 +1450,13 @@
         return;
       }
       const chap = chapters[currentIdx];
-      const resumeAt = (audioEl.currentTime > 0 ? audioEl.currentTime : lastKnownTime) || 0;
+      const savedChapProg = getChapterProgress(chap.id);
+      const bestSavedTime = Math.max(
+        audioEl.currentTime > 1 ? audioEl.currentTime : 0,
+        lastKnownTime > 1 ? lastKnownTime : 0,
+        (!savedChapProg.completed && savedChapProg.time > 1) ? savedChapProg.time : 0
+      );
+      const resumeAt = audioEl.currentTime > 1 ? audioEl.currentTime : bestSavedTime;
 
       // Chỉ recover khi thật sự lỗi nguồn; không gọi load() khi readyState === 0 để giữ nguyên cử chỉ chạm trên iPhone Safari
       if (audioEl.error || audioEl.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
@@ -1458,7 +1464,8 @@
         return;
       }
 
-      if (resumeAt > 0 && audioEl.readyState === 0 && pendingSeekTime === null) {
+      // Nếu trình duyệt tự reset currentTime về 0 lúc nghỉ/tạm dừng -> khôi phục lại đúng giây đang nghe (ví dụ 16:00)
+      if (resumeAt > 2 && audioEl.currentTime < 1 && pendingSeekTime === null) {
         pendingSeekTime = resumeAt;
       }
 
@@ -1566,6 +1573,10 @@
         `;
         li.querySelector('.done-toggle').onclick = (ev) => toggleChapterCompleted(chap.id, ev);
         li.onclick = () => {
+          if (actualIdx === currentIdx && audioEl.src) {
+            togglePlay();
+            return;
+          }
           const saved = getChapterProgress(chap.id);
           const startAt = saved.completed ? 0 : (saved.time || 0);
           playTrack(actualIdx, startAt, true);
@@ -1688,7 +1699,7 @@
       if (!userPausedManually && !audioEl.ended && !isRecovering) {
         interruptedBySystem = true;
       }
-      if (audioEl.currentTime > 0) {
+      if (audioEl.currentTime > 0 && pendingSeekTime === null) {
         lastKnownTime = audioEl.currentTime;
         localStorage.setItem('novel_last_sec', lastKnownTime);
         if (currentIdx >= 0 && chapters[currentIdx]) {
@@ -1701,19 +1712,37 @@
       updateMediaSessionState();
     };
 
+    let pendingSeekRetries = 0;
+
     function applyPendingSeekIfReady() {
       if (pendingSeekTime === null) return false;
-      if (audioEl.duration && isFinite(audioEl.duration) && audioEl.duration > 0) {
-        const target = Math.min(pendingSeekTime, Math.max(0, audioEl.duration - 1));
-        try {
-          audioEl.currentTime = target;
-          lastKnownTime = target;
-          setSliderProgress((target / audioEl.duration) * 100);
-          curTime.innerText = formatTime(target);
-        } catch (e) {}
+      if (audioEl.readyState < 1 || !audioEl.duration || !isFinite(audioEl.duration) || audioEl.duration <= 0) {
+        return false;
+      }
+      const target = Math.min(pendingSeekTime, Math.max(0, audioEl.duration - 1));
+      // Kiểm tra vùng seekable để không bị trình duyệt phớt lờ lệnh tua khi metadata vừa nạp
+      if (audioEl.seekable && audioEl.seekable.length > 0) {
+        const maxSeekable = audioEl.seekable.end(audioEl.seekable.length - 1);
+        if (maxSeekable < target && maxSeekable < audioEl.duration - 2 && pendingSeekRetries < 15) {
+          pendingSeekRetries++;
+          return false;
+        }
+      }
+      try {
+        audioEl.currentTime = target;
+      } catch (e) {
+        return false;
+      }
+      // Chỉ xóa pendingSeekTime khi audioEl.currentTime thực sự đã nhảy tới gần target (hoặc hết lượt thử)
+      if (Math.abs(audioEl.currentTime - target) <= 2.5 || pendingSeekRetries >= 15) {
+        lastKnownTime = audioEl.currentTime > 0 ? audioEl.currentTime : target;
+        setSliderProgress((lastKnownTime / audioEl.duration) * 100);
+        curTime.innerText = formatTime(lastKnownTime);
         pendingSeekTime = null;
+        pendingSeekRetries = 0;
         return true;
       }
+      pendingSeekRetries++;
       return false;
     }
 
@@ -1721,7 +1750,9 @@
       if (currentIdx < 0 || !chapters[currentIdx]) return;
       applyPendingSeekIfReady();
       const hasDur = audioEl.duration && isFinite(audioEl.duration) && audioEl.duration > 0;
-      const cur = (audioEl.currentTime && isFinite(audioEl.currentTime)) ? audioEl.currentTime : 0;
+      // Khi đang chờ seek tới giây đã lưu (vd 16:00), hiển thị giây mục tiêu chứ không nhảy về 0:00
+      const rawCur = (audioEl.currentTime && isFinite(audioEl.currentTime)) ? audioEl.currentTime : 0;
+      const cur = (pendingSeekTime !== null && rawCur < 2) ? pendingSeekTime : rawCur;
 
       if (!isSeeking) {
         curTime.innerText = formatTime(cur);
@@ -1821,8 +1852,16 @@
       syncTimeUI();
     };
 
+    audioEl.onprogress = () => {
+      if (pendingSeekTime !== null) applyPendingSeekIfReady();
+    };
+
     audioEl.onseeked = () => {
       isSeeking = false;
+      if (pendingSeekTime !== null && Math.abs(audioEl.currentTime - pendingSeekTime) <= 2.5) {
+        pendingSeekTime = null;
+        pendingSeekRetries = 0;
+      }
       syncTimeUI();
       updateMediaSessionState();
     };
@@ -1853,7 +1892,7 @@
     };
 
     function flushCurrentProgress() {
-      if (currentIdx >= 0 && chapters[currentIdx] && audioEl.currentTime > 0) {
+      if (currentIdx >= 0 && chapters[currentIdx] && audioEl.currentTime > 0 && pendingSeekTime === null) {
         localStorage.setItem('novel_last_id', chapters[currentIdx].id);
         localStorage.setItem('novel_last_sec', audioEl.currentTime);
         updateChapterProgress(chapters[currentIdx].id, audioEl.currentTime, audioEl.duration, false);
@@ -1939,17 +1978,16 @@
       seekCommitValue = null;
       if (isFinite(pct) && audioEl.duration && isFinite(audioEl.duration) && audioEl.duration > 0) {
         const targetSec = Math.max(0, Math.min(audioEl.duration, (pct / 100) * audioEl.duration));
-        try {
-          audioEl.currentTime = targetSec;
-          lastKnownTime = targetSec;
-          pendingSeekTime = null;
-          setSliderProgress((targetSec / audioEl.duration) * 100);
-          curTime.innerText = formatTime(targetSec);
-          if (currentIdx >= 0 && chapters[currentIdx]) {
-            updateChapterProgress(chapters[currentIdx].id, targetSec, audioEl.duration, false);
-          }
-          updateMediaSessionState();
-        } catch (e) {}
+        lastKnownTime = targetSec;
+        pendingSeekTime = targetSec;
+        pendingSeekRetries = 0;
+        setSliderProgress((targetSec / audioEl.duration) * 100);
+        curTime.innerText = formatTime(targetSec);
+        applyPendingSeekIfReady();
+        if (currentIdx >= 0 && chapters[currentIdx]) {
+          updateChapterProgress(chapters[currentIdx].id, targetSec, audioEl.duration, false);
+        }
+        updateMediaSessionState();
       }
       isSeeking = false;
     }
