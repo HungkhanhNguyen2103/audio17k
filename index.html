@@ -2,8 +2,11 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#07090f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Audio Novel Player</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -47,12 +50,14 @@
         radial-gradient(ellipse 70% 50% at 15% -10%, rgba(34, 197, 94, 0.13), transparent 60%),
         radial-gradient(ellipse 65% 45% at 95% 5%, rgba(56, 189, 248, 0.12), transparent 60%),
         radial-gradient(ellipse 60% 50% at 50% 100%, rgba(16, 185, 129, 0.07), transparent 60%);
-      background-attachment: fixed;
       color: var(--text-main);
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      min-height: 100vh;
+      min-height: 100dvh;
       line-height: 1.45;
-      padding-bottom: calc(205px + env(safe-area-inset-bottom));
+      overflow-x: hidden;
+      overscroll-behavior-y: none;
+      -webkit-text-size-adjust: 100%;
+      padding-bottom: calc(215px + env(safe-area-inset-bottom));
     }
 
     /* Custom Scrollbar */
@@ -66,7 +71,8 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(7, 9, 15, 0.82);
+      padding-top: env(safe-area-inset-top, 0px);
+      background: rgba(7, 9, 15, 0.86);
       backdrop-filter: var(--blur);
       -webkit-backdrop-filter: var(--blur);
       border-bottom: 1px solid var(--border);
@@ -896,6 +902,28 @@
       }
     }
 
+    @media (max-width: 879px) {
+      /* Prevent iOS Safari auto-zoom on input focus */
+      input, .search-box, .num-input { font-size: 16px !important; }
+      body.kb-open .player-panel { display: none !important; }
+      .player-panel {
+        left: 8px;
+        right: 8px;
+        bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+        padding: 12px 14px 13px;
+        border-radius: 22px;
+      }
+      .ctrl-btn { width: 44px; height: 44px; }
+      .ctrl-btn.seek-step { height: 38px; padding: 0 12px; font-size: 0.8rem; }
+      .play-btn { width: 52px; height: 52px; }
+      .chip-btn { min-height: 34px; padding: 6px 10px; }
+      .seek-slider { height: 6px; }
+      .seek-slider::-webkit-slider-thumb { width: 18px; height: 18px; }
+      .controls { gap: 10px; justify-content: space-between; padding: 0 4px; }
+      .topbar-inner { padding: 10px 14px; }
+      .app-shell { padding: 12px; }
+    }
+
     @media (min-width: 1140px) {
       .app-shell {
         grid-template-columns: 370px 1fr;
@@ -1022,7 +1050,7 @@
     </section>
   </main>
 
-  <audio id="audioEl" preload="metadata" playsinline></audio>
+  <audio id="audioEl" preload="auto" playsinline webkit-playsinline x-webkit-airplay="allow"></audio>
 
   <script>
     const ICON_PLAY = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="margin-left:2px;"><path d="M8 5v14l11-7z"/></svg>';
@@ -1061,6 +1089,38 @@
     let stallCheckTimer = null;
     let filterMode = 'all'; // 'all' | 'unheard' | 'done'
     let lastProgressSaveAt = 0;
+    let userPausedManually = true;
+    let interruptedBySystem = false;
+    let preloadedNextIdx = -1;
+    let mediaArtworkDataUrl = '';
+
+    // Tạo ảnh bìa PNG 512x512 để màn hình khóa iPhone & thanh thông báo Android hiển thị chuẩn đẹp
+    (function buildMediaArtwork() {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 512;
+        const ctx = c.getContext('2d');
+        const g = ctx.createLinearGradient(0, 0, 512, 512);
+        g.addColorStop(0, '#0f172a');
+        g.addColorStop(0.55, '#0b2b20');
+        g.addColorStop(1, '#10b981');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 512, 512);
+        ctx.beginPath();
+        ctx.arc(256, 256, 148, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(34, 197, 94, 0.16)';
+        ctx.fill();
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = '#22c55e';
+        ctx.stroke();
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 130px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('♪', 256, 264);
+        mediaArtworkDataUrl = c.toDataURL('image/png');
+      } catch (e) {}
+    })();
 
     // Lưu tiến độ riêng từng chương: { [chapterId]: { time, duration, completed, updatedAt } }
     let progressMap = {};
@@ -1265,12 +1325,32 @@
     function updateMediaSessionMetadata(chap) {
       if (!('mediaSession' in navigator) || !chap) return;
       try {
-        navigator.mediaSession.metadata = new MediaMetadata({
+        const meta = {
           title: chap.title,
           artist: 'Audio Novel',
-          album: 'Audiobook Novel'
-        });
+          album: 'Truyện nói Offline & Cloud'
+        };
+        if (mediaArtworkDataUrl) {
+          meta.artwork = [{ src: mediaArtworkDataUrl, sizes: '512x512', type: 'image/png' }];
+        }
+        navigator.mediaSession.metadata = new MediaMetadata(meta);
       } catch (e) {}
+    }
+
+    function preloadNextChapter() {
+      const nextIdx = currentIdx + 1;
+      if (nextIdx >= chapters.length || preloadedNextIdx === nextIdx) return;
+      preloadedNextIdx = nextIdx;
+      const nextChap = chapters[nextIdx];
+      if (nextChap && nextChap.url) {
+        try {
+          const link = document.createElement('link');
+          link.rel = 'prefetch';
+          link.as = 'audio';
+          link.href = nextChap.url;
+          document.head.appendChild(link);
+        } catch (e) {}
+      }
     }
 
     function updateMediaSessionState() {
@@ -1290,8 +1370,9 @@
     function setupMediaSessionHandlers() {
       if (!('mediaSession' in navigator)) return;
       const handlers = [
-        ['play', () => safePlay()],
-        ['pause', () => audioEl.pause()],
+        ['play', () => { userPausedManually = false; interruptedBySystem = false; safePlay(); }],
+        ['pause', () => { userPausedManually = true; interruptedBySystem = false; audioEl.pause(); }],
+        ['stop', () => { userPausedManually = true; interruptedBySystem = false; audioEl.pause(); }],
         ['previoustrack', () => prevChapter()],
         ['nexttrack', () => nextChapter()],
         ['seekbackward', (details) => seekRelative(-(details && details.seekOffset ? details.seekOffset : 15))],
@@ -1552,11 +1633,15 @@
       updateMediaSessionMetadata(chap);
 
       if (autoPlay) {
+        userPausedManually = false;
+        interruptedBySystem = false;
         if ('mediaSession' in navigator) {
           try { navigator.mediaSession.playbackState = 'playing'; } catch (e) {}
         }
         safePlay(true);
       } else {
+        userPausedManually = true;
+        interruptedBySystem = false;
         setPlayingUI(false);
         updateMediaSessionState();
       }
@@ -1569,14 +1654,20 @@
       }
       recoverAttempts = 0;
       if (audioEl.paused) {
+        userPausedManually = false;
+        interruptedBySystem = false;
         safePlay();
       } else {
+        userPausedManually = true;
+        interruptedBySystem = false;
         clearStallCheck();
         audioEl.pause();
       }
     }
 
     audioEl.onplay = () => {
+      userPausedManually = false;
+      interruptedBySystem = false;
       setPlayingUI(true);
       applyPlaybackRate();
       if (currentIdx >= 0 && chapters[currentIdx]) {
@@ -1590,6 +1681,7 @@
       clearStallCheck();
       isRecovering = false;
       recoverAttempts = 0;
+      interruptedBySystem = false;
       setPlayingUI(true);
       updateMediaSessionState();
     };
@@ -1597,6 +1689,10 @@
     audioEl.onpause = () => {
       clearStallCheck();
       setPlayingUI(false);
+      // Nếu hệ điều hành tự tạm dừng (cuộc gọi đến, Siri, thông báo, mất Audio Focus) -> đánh dấu để tự phát lại khi quay về
+      if (!userPausedManually && !audioEl.ended && !isRecovering) {
+        interruptedBySystem = true;
+      }
       if (audioEl.currentTime > 0) {
         lastKnownTime = audioEl.currentTime;
         localStorage.setItem('novel_last_sec', lastKnownTime);
@@ -1605,7 +1701,7 @@
         }
       }
       if (currentIdx >= 0 && chapters[currentIdx] && !isRecovering) {
-        trackSub.innerText = "Tạm dừng • " + (chapters[currentIdx].filename || "Cloud Audio");
+        trackSub.innerText = (interruptedBySystem ? "Tạm dừng (hệ thống) • " : "Tạm dừng • ") + (chapters[currentIdx].filename || "Cloud Audio");
       }
       updateMediaSessionState();
     };
@@ -1643,6 +1739,21 @@
       if (audioEl.currentTime > 0 && pendingSeekTime === null) {
         lastKnownTime = audioEl.currentTime;
         localStorage.setItem('novel_last_sec', lastKnownTime);
+        // Kiểm tra hẹn giờ tắt ngay trong ontimeupdate để chạy chính xác cả khi tắt màn hình iPhone
+        if (sleepDeadline && Date.now() >= sleepDeadline) {
+          clearSleepTimer();
+          sleepModeIdx = 0;
+          sleepTag.innerText = 'Tắt';
+          sleepBtn.classList.remove('active');
+          userPausedManually = true;
+          audioEl.pause();
+          trackSub.innerText = "Đã dừng theo hẹn giờ";
+          return;
+        }
+        // Nạp trước chương kế tiếp khi nghe quá 60% để chuyển bài mượt cả khi khóa màn hình
+        if (hasDur && (audioEl.currentTime / audioEl.duration) > 0.6) {
+          preloadNextChapter();
+        }
         const now = Date.now();
         if (currentIdx >= 0 && chapters[currentIdx] && now - lastProgressSaveAt >= 3000) {
           lastProgressSaveAt = now;
@@ -1716,15 +1827,43 @@
     window.addEventListener('pagehide', flushCurrentProgress);
     window.addEventListener('beforeunload', flushCurrentProgress);
 
+    function tryResumeAfterInterruption() {
+      setPlayingUI(!audioEl.paused);
+      if (currentIdx >= 0 && chapters[currentIdx]) {
+        updateMediaSessionMetadata(chapters[currentIdx]);
+        updateMediaSessionState();
+      }
+      // Tự động tiếp tục phát nếu trước đó bị cuộc gọi / hệ thống tạm dừng
+      if (interruptedBySystem && !userPausedManually && audioEl.paused && currentIdx >= 0) {
+        interruptedBySystem = false;
+        safePlay();
+      }
+    }
+
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
-        setPlayingUI(!audioEl.paused);
-        if (currentIdx >= 0 && chapters[currentIdx]) {
-          updateMediaSessionMetadata(chapters[currentIdx]);
-          updateMediaSessionState();
-        }
+      if (document.visibilityState === 'hidden') {
+        flushCurrentProgress();
+      } else if (document.visibilityState === 'visible') {
+        tryResumeAfterInterruption();
       }
     });
+
+    window.addEventListener('pageshow', () => tryResumeAfterInterruption());
+    window.addEventListener('focus', () => tryResumeAfterInterruption());
+    window.addEventListener('online', () => {
+      if (!userPausedManually && audioEl.paused && currentIdx >= 0) {
+        recoverAndPlay(lastKnownTime);
+      }
+    });
+
+    // Ẩn thanh player dưới khi bật bàn phím ảo để tìm chương trên iPhone/Android
+    if (window.visualViewport) {
+      const syncKb = () => {
+        const kb = Math.max(0, window.innerHeight - window.visualViewport.height - window.visualViewport.offsetTop);
+        document.body.classList.toggle('kb-open', kb > 120);
+      };
+      window.visualViewport.addEventListener('resize', syncKb);
+    }
 
     // Phím tắt cho PC (bỏ qua khi đang gõ trong ô input)
     document.addEventListener('keydown', (e) => {
