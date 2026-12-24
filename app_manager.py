@@ -120,7 +120,6 @@ def sync_and_prune_r2_worker(start_chap, end_chap):
 
             if filename not in remote_existing_targets:
                 sync_state["message"] = f"Đang upload lên R2: {filename} ({idx+1}/{len(sorted_targets)})"
-                print(sync_state["message"], flush=True)
                 s3.upload_file(
                     file_path,
                     R2_BUCKET_NAME,
@@ -177,37 +176,14 @@ class AudioHandler(SimpleHTTPRequestHandler):
             filename = clean_path.replace('stream_audio/', '')
             file_path = os.path.join(RESULT_DIR, filename)
             if os.path.exists(file_path):
-                file_size = os.path.getsize(file_path)
-                range_header = self.headers.get('Range')
-                if range_header and range_header.startswith('bytes='):
-                    range_spec = range_header.replace('bytes=', '').split(',')[0].strip()
-                    start_str, end_str = range_spec.split('-')
-                    start = int(start_str) if start_str else 0
-                    end = int(end_str) if end_str else file_size - 1
-                    end = min(end, file_size - 1)
-                    if start > end or start >= file_size:
-                        self.send_error(416, "Requested Range Not Satisfiable")
-                        return
-                    length = end - start + 1
-                    self.send_response(206)
-                    self.send_header('Content-Type', 'audio/mpeg')
-                    self.send_header('Content-Range', f'bytes {start}-{end}/{file_size}')
-                    self.send_header('Content-Length', str(length))
-                    self.send_header('Accept-Ranges', 'bytes')
-                    self.send_header('Access-Control-Allow-Origin', '*')
-                    self.end_headers()
-                    with open(file_path, 'rb') as f:
-                        f.seek(start)
-                        self.wfile.write(f.read(length))
-                else:
-                    self.send_response(200)
-                    self.send_header('Content-Type', 'audio/mpeg')
-                    self.send_header('Content-Length', str(file_size))
-                    self.send_header('Accept-Ranges', 'bytes')
-                    self.send_header('Access-Control-Allow-Origin', '*')
-                    self.end_headers()
-                    with open(file_path, 'rb') as f:
-                        self.wfile.write(f.read())
+                self.send_response(200)
+                self.send_header('Content-Type', 'audio/mpeg')
+                self.send_header('Content-Length', str(os.path.getsize(file_path)))
+                self.send_header('Accept-Ranges', 'bytes')
+                self.send_header('Access-Control-Allow-Origin', '*')
+                self.end_headers()
+                with open(file_path, 'rb') as f:
+                    self.wfile.write(f.read())
             else:
                 self.send_error(404, "File not found")
         else:
