@@ -1923,37 +1923,52 @@
       }
     });
 
+    let seekCommitValue = null;
+
     function onSeekInput() {
       isSeeking = true;
+      seekCommitValue = parseFloat(seekSlider.value);
       seekSlider.style.setProperty('--progress', seekSlider.value + '%');
-      if (audioEl.duration && isFinite(audioEl.duration)) {
-        curTime.innerText = formatTime((seekSlider.value / 100) * audioEl.duration);
+      if (audioEl.duration && isFinite(audioEl.duration) && audioEl.duration > 0) {
+        curTime.innerText = formatTime((seekCommitValue / 100) * audioEl.duration);
       }
     }
 
-    function onSeekChange() {
-      if (audioEl.duration && isFinite(audioEl.duration)) {
-        audioEl.currentTime = (seekSlider.value / 100) * audioEl.duration;
-        lastKnownTime = audioEl.currentTime;
-        curTime.innerText = formatTime(audioEl.currentTime);
-        if (currentIdx >= 0 && chapters[currentIdx]) {
-          updateChapterProgress(chapters[currentIdx].id, audioEl.currentTime, audioEl.duration, false);
-        }
-        updateMediaSessionState();
+    function commitSeek(forceVal = null) {
+      const pct = forceVal !== null ? forceVal : (seekCommitValue !== null ? seekCommitValue : parseFloat(seekSlider.value));
+      seekCommitValue = null;
+      if (isFinite(pct) && audioEl.duration && isFinite(audioEl.duration) && audioEl.duration > 0) {
+        const targetSec = Math.max(0, Math.min(audioEl.duration, (pct / 100) * audioEl.duration));
+        try {
+          audioEl.currentTime = targetSec;
+          lastKnownTime = targetSec;
+          pendingSeekTime = null;
+          setSliderProgress((targetSec / audioEl.duration) * 100);
+          curTime.innerText = formatTime(targetSec);
+          if (currentIdx >= 0 && chapters[currentIdx]) {
+            updateChapterProgress(chapters[currentIdx].id, targetSec, audioEl.duration, false);
+          }
+          updateMediaSessionState();
+        } catch (e) {}
       }
       isSeeking = false;
+    }
+
+    function onSeekChange() {
+      commitSeek(parseFloat(seekSlider.value));
     }
 
     const releaseSeek = () => {
       if (!isSeeking) return;
-      isSeeking = false;
-      syncTimeUI();
+      // Áp dụng đúng vị trí người dùng vừa kéo thay vì reset ngược về thời gian cũ
+      commitSeek();
     };
+    seekSlider.addEventListener('pointerdown', () => { isSeeking = true; });
+    seekSlider.addEventListener('touchstart', () => { isSeeking = true; }, { passive: true });
     seekSlider.addEventListener('pointerup', releaseSeek);
     seekSlider.addEventListener('pointercancel', releaseSeek);
     seekSlider.addEventListener('touchend', releaseSeek);
     seekSlider.addEventListener('touchcancel', releaseSeek);
-    seekSlider.addEventListener('blur', releaseSeek);
     window.addEventListener('pointerup', releaseSeek);
     window.addEventListener('touchend', releaseSeek);
 
