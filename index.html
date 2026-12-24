@@ -2,8 +2,11 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#07090f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Audio Novel Player</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -47,12 +50,14 @@
         radial-gradient(ellipse 70% 50% at 15% -10%, rgba(34, 197, 94, 0.13), transparent 60%),
         radial-gradient(ellipse 65% 45% at 95% 5%, rgba(56, 189, 248, 0.12), transparent 60%),
         radial-gradient(ellipse 60% 50% at 50% 100%, rgba(16, 185, 129, 0.07), transparent 60%);
-      background-attachment: fixed;
       color: var(--text-main);
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      min-height: 100vh;
+      min-height: 100dvh;
       line-height: 1.45;
-      padding-bottom: calc(205px + env(safe-area-inset-bottom));
+      overflow-x: hidden;
+      overscroll-behavior-y: none;
+      -webkit-text-size-adjust: 100%;
+      padding-bottom: calc(215px + env(safe-area-inset-bottom));
     }
 
     /* Custom Scrollbar */
@@ -66,7 +71,8 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(7, 9, 15, 0.82);
+      padding-top: env(safe-area-inset-top, 0px);
+      background: rgba(7, 9, 15, 0.86);
       backdrop-filter: var(--blur);
       -webkit-backdrop-filter: var(--blur);
       border-bottom: 1px solid var(--border);
@@ -896,6 +902,27 @@
       }
     }
 
+    @media (max-width: 879px) {
+      input[type="text"], input[type="number"], .search-box, .num-input { font-size: 16px !important; }
+      body.kb-open .player-panel { display: none !important; }
+      .player-panel {
+        left: 8px;
+        right: 8px;
+        bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+        padding: 12px 14px 13px;
+        border-radius: 22px;
+      }
+      .ctrl-btn { width: 44px; height: 44px; }
+      .ctrl-btn.seek-step { height: 38px; padding: 0 12px; font-size: 0.8rem; }
+      .play-btn { width: 52px; height: 52px; }
+      .chip-btn { min-height: 34px; padding: 6px 10px; }
+      .seek-slider { height: 6px; }
+      .seek-slider::-webkit-slider-thumb { width: 18px; height: 18px; }
+      .controls { gap: 10px; justify-content: space-between; padding: 0 4px; }
+      .topbar-inner { padding: 10px 14px; }
+      .app-shell { padding: 12px; }
+    }
+
     @media (min-width: 1140px) {
       .app-shell {
         grid-template-columns: 370px 1fr;
@@ -1262,14 +1289,46 @@
       }
     }
 
+    let mediaArtworkDataUrl = '';
+    (function buildMediaArtwork() {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 512;
+        const ctx = c.getContext('2d');
+        const g = ctx.createLinearGradient(0, 0, 512, 512);
+        g.addColorStop(0, '#0f172a');
+        g.addColorStop(0.55, '#0b2b20');
+        g.addColorStop(1, '#10b981');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 512, 512);
+        ctx.beginPath();
+        ctx.arc(256, 256, 148, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(34, 197, 94, 0.16)';
+        ctx.fill();
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = '#22c55e';
+        ctx.stroke();
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 130px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('♪', 256, 264);
+        mediaArtworkDataUrl = c.toDataURL('image/png');
+      } catch (e) {}
+    })();
+
     function updateMediaSessionMetadata(chap) {
       if (!('mediaSession' in navigator) || !chap) return;
       try {
-        navigator.mediaSession.metadata = new MediaMetadata({
+        const meta = {
           title: chap.title,
           artist: 'Audio Novel',
           album: 'Audiobook Novel'
-        });
+        };
+        if (mediaArtworkDataUrl) {
+          meta.artwork = [{ src: mediaArtworkDataUrl, sizes: '512x512', type: 'image/png' }];
+        }
+        navigator.mediaSession.metadata = new MediaMetadata(meta);
       } catch (e) {}
     }
 
@@ -1845,6 +1904,13 @@
         btnSync.disabled = false;
         btnRefresh.disabled = false;
       }
+    }
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', () => {
+        const kb = Math.max(0, window.innerHeight - window.visualViewport.height - window.visualViewport.offsetTop);
+        document.body.classList.toggle('kb-open', kb > 120);
+      });
     }
 
     loadChapters();
