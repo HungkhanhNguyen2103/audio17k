@@ -903,8 +903,8 @@
     }
 
     @media (max-width: 879px) {
-      /* Prevent iOS Safari auto-zoom on input focus */
-      input, .search-box, .num-input { font-size: 16px !important; }
+      /* Prevent iOS Safari auto-zoom on text/number inputs only (never touch range slider) */
+      input[type="text"], input[type="number"], .search-box, .num-input { font-size: 16px !important; }
       body.kb-open .player-panel { display: none !important; }
       .player-panel {
         left: 8px;
@@ -1311,7 +1311,10 @@
             sleepModeIdx = 0;
             sleepTag.innerText = 'Tắt';
             sleepBtn.classList.remove('active');
+            userPausedManually = true;
+            interruptedBySystem = false;
             audioEl.pause();
+            trackSub.innerText = "Đã dừng theo hẹn giờ";
             return;
           }
           const mins = Math.ceil(leftMs / 60000);
@@ -1706,49 +1709,84 @@
       updateMediaSessionState();
     };
 
-    audioEl.ontimeupdate = () => {
+    function applyPendingSeekIfReady() {
+      if (pendingSeekTime === null) return false;
+      if (audioEl.duration && isFinite(audioEl.duration) && audioEl.duration > 0) {
+        const target = Math.min(pendingSeekTime, Math.max(0, audioEl.duration - 1));
+        try {
+          audioEl.currentTime = target;
+          lastKnownTime = target;
+          setSliderProgress((target / audioEl.duration) * 100);
+          curTime.innerText = formatTime(target);
+        } catch (e) {}
+        pendingSeekTime = null;
+        return true;
+      }
+      return false;
+    }
+
+    function syncTimeUI() {
+      if (currentIdx < 0 || !chapters[currentIdx]) return;
+      applyPendingSeekIfReady();
       const hasDur = audioEl.duration && isFinite(audioEl.duration) && audioEl.duration > 0;
+      const cur = (audioEl.currentTime && isFinite(audioEl.currentTime)) ? audioEl.currentTime : 0;
+
       if (!isSeeking) {
-        curTime.innerText = formatTime(audioEl.currentTime);
+        curTime.innerText = formatTime(cur);
         if (hasDur) {
           durTime.innerText = formatTime(audioEl.duration);
-          setSliderProgress((audioEl.currentTime / audioEl.duration) * 100);
+          setSliderProgress((cur / audioEl.duration) * 100);
         }
-        // Đồng bộ chữ thời gian + thanh progress trên card đang phát theo từng giây (khớp 100% với player)
-        if (currentIdx >= 0 && chapters[currentIdx] && pendingSeekTime === null) {
-          const chap = chapters[currentIdx];
-          const li = document.getElementById(`item-${currentIdx}`);
-          if (li) {
-            const prog = getChapterProgress(chap.id);
-            const liveProg = {
-              time: audioEl.currentTime,
-              duration: hasDur ? audioEl.duration : prog.duration,
-              completed: prog.completed
-            };
-            const subEl = li.querySelector('.chap-sub');
-            if (subEl && !liveProg.completed && liveProg.time > 0) {
-              subEl.textContent = liveProg.duration > 0
-                ? `Đang nghe dở • ${formatTime(liveProg.time)} / ${formatTime(liveProg.duration)}`
-                : `Đang nghe dở • ${formatTime(liveProg.time)}`;
-            }
-            const fillEl = li.querySelector('.chap-progress-fill');
-            if (fillEl) fillEl.style.width = `${calcProgressPercent(liveProg)}%`;
+        const chap = chapters[currentIdx];
+        const li = document.getElementById(`item-${currentIdx}`);
+        if (li) {
+          const prog = getChapterProgress(chap.id);
+          const liveProg = {
+            time: cur,
+            duration: hasDur ? audioEl.duration : prog.duration,
+            completed: prog.completed
+          };
+          const subEl = li.querySelector('.chap-sub');
+          if (subEl && !liveProg.completed && liveProg.time > 0) {
+            subEl.textContent = liveProg.duration > 0
+              ? `Đang nghe dở • ${formatTime(liveProg.time)} / ${formatTime(liveProg.duration)}`
+              : `Đang nghe dở • ${formatTime(liveProg.time)}`;
           }
+          const fillEl = li.querySelector('.chap-progress-fill');
+          if (fillEl) fillEl.style.width = `${calcProgressPercent(liveProg)}%`;
         }
       }
+    }
+
+    // Bảo hiểm đồng bộ đồng hồ & thanh tiến trình mỗi 500ms khi đang phát (tránh đứng time trên iOS/Android)
+    setInterval(() => {
+      if (!audioEl.paused && !isSeeking && currentIdx >= 0) {
+        syncTimeUI();
+      }
+    }, 500);
+
+    audioEl.ontimeupdate = () => {
+      syncTimeUI();
+      const hasDur = audioEl.duration && isFinite(audioEl.duration) && audioEl.duration > 0;
       if (audioEl.currentTime > 0 && pendingSeekTime === null) {
         lastKnownTime = audioEl.currentTime;
         localStorage.setItem('novel_last_sec', lastKnownTime);
-        // Kiểm tra hẹn giờ tắt ngay trong ontimeupdate để chạy chính xác cả khi tắt màn hình iPhone
-        if (sleepDeadline && Date.now() >= sleepDeadline) {
-          clearSleepTimer();
-          sleepModeIdx = 0;
-          sleepTag.innerText = 'Tắt';
-          sleepBtn.classList.remove('active');
-          userPausedManually = true;
-          audioEl.pause();
-          trackSub.innerText = "Đã dừng theo hẹn giờ";
-          return;
+        // Kiểm tra & cập nhật hẹn giờ tắt ngay trong ontimeupdate để chạy chính xác cả khi tắt màn hình iPhone
+        if (sleepDeadline) {
+          const leftMs = sleepDeadline - Date.now();
+          if (leftMs <= 0) {
+            clearSleepTimer();
+            sleepModeIdx = 0;
+            sleepTag.innerText = 'Tắt';
+            sleepBtn.classList.remove('active');
+            userPausedManually = true;
+            interruptedBySystem = false;
+            audioEl.pause();
+            trackSub.innerText = "Đã dừng theo hẹn giờ";
+            return;
+          } else {
+            sleepTag.innerText = `${Math.ceil(leftMs / 60000)}p`;
+          }
         }
         // Nạp trước chương kế tiếp khi nghe quá 60% để chuyển bài mượt cả khi khóa màn hình
         if (hasDur && (audioEl.currentTime / audioEl.duration) > 0.6) {
@@ -1763,6 +1801,7 @@
     };
 
     audioEl.ondurationchange = () => {
+      applyPendingSeekIfReady();
       if (audioEl.duration && isFinite(audioEl.duration) && audioEl.duration > 0) {
         durTime.innerText = formatTime(audioEl.duration);
         if (!isSeeking) {
@@ -1774,20 +1813,25 @@
     };
 
     audioEl.onloadedmetadata = () => {
-      durTime.innerText = formatTime(audioEl.duration);
-      applyPlaybackRate();
-      if (pendingSeekTime !== null && audioEl.duration && isFinite(audioEl.duration)) {
-        const target = Math.min(pendingSeekTime, Math.max(0, audioEl.duration - 1));
-        try {
-          audioEl.currentTime = target;
-          setSliderProgress((target / audioEl.duration) * 100);
-          curTime.innerText = formatTime(target);
-        } catch (e) {}
-        pendingSeekTime = null;
+      if (audioEl.duration && isFinite(audioEl.duration) && audioEl.duration > 0) {
+        durTime.innerText = formatTime(audioEl.duration);
       }
+      applyPlaybackRate();
+      applyPendingSeekIfReady();
       if (currentIdx >= 0 && chapters[currentIdx]) {
         updateChapterProgress(chapters[currentIdx].id, audioEl.currentTime || lastKnownTime, audioEl.duration, false);
       }
+      updateMediaSessionState();
+    };
+
+    audioEl.oncanplay = () => {
+      applyPendingSeekIfReady();
+      syncTimeUI();
+    };
+
+    audioEl.onseeked = () => {
+      isSeeking = false;
+      syncTimeUI();
       updateMediaSessionState();
     };
 
@@ -1828,7 +1872,9 @@
     window.addEventListener('beforeunload', flushCurrentProgress);
 
     function tryResumeAfterInterruption() {
+      isSeeking = false;
       setPlayingUI(!audioEl.paused);
+      syncTimeUI();
       if (currentIdx >= 0 && chapters[currentIdx]) {
         updateMediaSessionMetadata(chapters[currentIdx]);
         updateMediaSessionState();
@@ -1906,8 +1952,18 @@
       isSeeking = false;
     }
 
-    seekSlider.addEventListener('pointerup', () => { isSeeking = false; });
-    seekSlider.addEventListener('touchend', () => { isSeeking = false; });
+    const releaseSeek = () => {
+      if (!isSeeking) return;
+      isSeeking = false;
+      syncTimeUI();
+    };
+    seekSlider.addEventListener('pointerup', releaseSeek);
+    seekSlider.addEventListener('pointercancel', releaseSeek);
+    seekSlider.addEventListener('touchend', releaseSeek);
+    seekSlider.addEventListener('touchcancel', releaseSeek);
+    seekSlider.addEventListener('blur', releaseSeek);
+    window.addEventListener('pointerup', releaseSeek);
+    window.addEventListener('touchend', releaseSeek);
 
     function seekRelative(secs) {
       if (audioEl.duration) {
