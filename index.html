@@ -1349,7 +1349,13 @@
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
             <span>Thư viện</span>
           </button>
-          <span class="section-count" id="fileCount">0 MP3</span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button class="btn-ghost" id="btnCheckNew" onclick="checkNewChapters()" title="Kiểm tra chương mới nhất từ server">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+              <span id="checkNewLabel">Kiểm tra mới</span>
+            </button>
+            <span class="section-count" id="fileCount">0 MP3</span>
+          </div>
         </div>
 
         <div class="book-hero">
@@ -2123,6 +2129,57 @@
 
       const fillEl = li.querySelector('.chap-progress-fill');
       if (fillEl) fillEl.style.width = `${calcProgressPercent(prog)}%`;
+    }
+
+    async function checkNewChapters() {
+      const btn = document.getElementById('btnCheckNew');
+      const lbl = document.getElementById('checkNewLabel');
+      if (btn) btn.disabled = true;
+      if (lbl) lbl.textContent = 'Đang kiểm tra...';
+
+      try {
+        const prevIds = new Set(chapters.map(c => String(c.id)));
+        const playingId = (currentIdx >= 0 && chapters[currentIdx]) ? String(chapters[currentIdx].id) : null;
+
+        const chapFile = (currentBook && currentBook.chaptersUrl) ? currentBook.chaptersUrl : 'chapters.json';
+        const fetchUrl = isLocalServer
+          ? ('/api/chapters?t=' + Date.now())
+          : (chapFile + '?t=' + Date.now());
+
+        const res = await fetch(fetchUrl, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const freshList = await res.json();
+
+        const added = freshList.filter(c => !prevIds.has(String(c.id)));
+        chapters = freshList;
+        if (currentBook && currentBook.id) bookChapterCounts[currentBook.id] = chapters.length;
+        fileCount.innerText = `${chapters.length} MP3`;
+
+        // Giữ nguyên chương đang phát không bị ngắt nhạc
+        if (playingId !== null) {
+          currentIdx = chapters.findIndex(c => String(c.id) === playingId);
+        }
+
+        buildChapterGroups();
+        filterChapters();
+
+        if (added.length > 0) {
+          const firstNew = added[0].id;
+          const lastNew = added[added.length - 1].id;
+          syncMsg.innerText = `🎉 Có ${added.length} chương mới (${firstNew}${added.length > 1 ? ' → ' + lastNew : ''})!`;
+          if (lbl) lbl.textContent = `+${added.length} mới!`;
+        } else {
+          const maxId = chapters.length ? chapters[chapters.length - 1].id : 0;
+          syncMsg.innerText = `✓ Đã mới nhất (tới Chương ${maxId})`;
+          if (lbl) lbl.textContent = 'Đã mới nhất';
+        }
+      } catch (e) {
+        syncMsg.innerText = 'Lỗi kiểm tra: ' + e.message;
+        if (lbl) lbl.textContent = 'Thử lại';
+      } finally {
+        if (btn) btn.disabled = false;
+        setTimeout(() => { if (lbl) lbl.textContent = 'Kiểm tra mới'; }, 4000);
+      }
     }
 
     async function loadChapters(autoPlayResume = false) {
