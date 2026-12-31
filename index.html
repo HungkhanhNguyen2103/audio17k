@@ -197,6 +197,7 @@
       height: 68px;
       border-radius: 10px;
       flex-shrink: 0;
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -205,6 +206,12 @@
       color: #032210;
       background: linear-gradient(145deg, var(--primary), #0f766e);
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .continue-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
     .continue-info { min-width: 0; flex: 1; }
@@ -946,11 +953,23 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 26px 16px;
+      padding: 20px 16px;
       border-radius: 20px;
       background: radial-gradient(circle at 30% 20%, rgba(34, 197, 94, 0.22), rgba(15, 23, 42, 0.88) 76%);
       border: 1px solid rgba(34, 197, 94, 0.2);
     }
+
+    .player-cover-img {
+      display: none;
+      width: 136px;
+      aspect-ratio: 2 / 3;
+      border-radius: 14px;
+      object-fit: cover;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.14);
+    }
+
+    .artwork-card.has-cover .player-cover-img { display: block; }
+    .artwork-card.has-cover .disc-ring { display: none; }
 
     .disc-ring {
       width: 144px;
@@ -1151,6 +1170,38 @@
     .btn-sync:hover:not(:disabled) { filter: brightness(1.06); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
+    /* MOBILE POLISH (<= 899px) */
+    @media (max-width: 899px) {
+      .search-box, .num-input { font-size: 16px; }
+      .topbar-inner { padding: 10px 14px; gap: 8px; }
+      .app-shell { padding: 12px 14px; gap: 14px; }
+      .book-hero { padding: 13px; gap: 12px; }
+      .hero-cover { width: 78px; }
+      .hero-title { font-size: 1.04rem; line-height: 1.28; }
+      .hero-desc { -webkit-line-clamp: 2; font-size: 0.76rem; }
+      .hero-actions { gap: 6px; margin-top: 10px; }
+      .btn-primary { padding: 9px 14px; font-size: 0.78rem; }
+      .btn-ghost { padding: 6px 11px; font-size: 0.74rem; }
+      .continue-banner { padding: 13px; gap: 10px; }
+      .continue-thumb { width: 46px; height: 60px; }
+      .continue-title { font-size: 0.9rem; }
+      .books-grid { gap: 10px; }
+      .book-tile { padding: 9px; gap: 8px; }
+      .poster-title { font-size: 0.86rem; }
+    }
+
+    @media (max-width: 420px) {
+      .brand-sub { display: none; }
+      .brand-title { font-size: 0.96rem; }
+      .nav-pill { padding: 5px 10px; font-size: 0.73rem; }
+      .controls { gap: 8px; }
+      .ctrl-btn { width: 38px; height: 38px; }
+      .ctrl-btn.seek-step { padding: 0 9px; height: 34px; font-size: 0.73rem; }
+      .play-btn { width: 52px; height: 52px; }
+      .player-cover-img { width: 118px; }
+      .disc-ring { width: 120px; height: 120px; }
+    }
+
     /* TABLET / DESKTOP LAYOUT (>= 900px) */
     @media (min-width: 900px) {
       body { padding-bottom: 40px; }
@@ -1259,7 +1310,8 @@
       </div>
 
       <section class="player-panel" id="playerPanel">
-        <div class="artwork-card">
+        <div class="artwork-card" id="artworkCard">
+          <img class="player-cover-img" id="playerCoverImg" src="" alt="Bìa truyện">
           <div class="disc-ring">
             <div class="disc-core">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>
@@ -1910,9 +1962,13 @@
       }
       const prog = getChapterProgress(lastChapId, bookObj);
       const sec = prog.time || parseFloat(localStorage.getItem(secKey) || '0') || 0;
-      continueThumb.textContent = getBookInitials(bookObj.title);
-      if (bookObj.accent) {
-        continueThumb.style.background = `linear-gradient(145deg, ${bookObj.accent}, #0f766e)`;
+      if (bookObj.cover) {
+        continueThumb.innerHTML = `<img src="${bookObj.cover}" alt="${bookObj.title}">`;
+      } else {
+        continueThumb.textContent = getBookInitials(bookObj.title);
+        if (bookObj.accent) {
+          continueThumb.style.background = `linear-gradient(145deg, ${bookObj.accent}, #0f766e)`;
+        }
       }
       continueTitle.textContent = bookObj.title;
       continueSub.textContent = `Chương ${lastChapId} • ${formatTime(sec)}${prog.duration > 0 ? ' / ' + formatTime(prog.duration) : ''}`;
@@ -1991,13 +2047,20 @@
       heroDesc.textContent = currentBook.description || '';
       trackBook.textContent = currentBook.title || 'Audio Novel';
 
+      const artworkCard = document.getElementById('artworkCard');
+      const playerCoverImg = document.getElementById('playerCoverImg');
       if (currentBook.cover) {
         heroCover.innerHTML = `<img src="${currentBook.cover}" alt="${currentBook.title}">`;
+        if (artworkCard && playerCoverImg) {
+          playerCoverImg.src = currentBook.cover;
+          artworkCard.classList.add('has-cover');
+        }
       } else {
         heroCover.textContent = getBookInitials(currentBook.title);
         if (currentBook.accent) {
           heroCover.style.background = `linear-gradient(155deg, ${currentBook.accent} 0%, #0f766e 55%, #0b1220 100%)`;
         }
+        if (artworkCard) artworkCard.classList.remove('has-cover');
       }
     }
 
@@ -2603,6 +2666,23 @@
         btnRefresh.disabled = false;
       }
     }
+
+    // Vuốt xuống để đóng Full-screen Player trên điện thoại
+    let sheetTouchStartY = 0;
+    playerSheet.addEventListener('touchstart', (e) => {
+      if (e.touches && e.touches.length === 1 && playerSheet.scrollTop <= 0) {
+        sheetTouchStartY = e.touches[0].clientY;
+      } else {
+        sheetTouchStartY = 0;
+      }
+    }, { passive: true });
+    playerSheet.addEventListener('touchend', (e) => {
+      if (sheetTouchStartY > 0 && e.changedTouches && e.changedTouches.length === 1) {
+        const dy = e.changedTouches[0].clientY - sheetTouchStartY;
+        if (dy > 80) closeMobilePlayer();
+      }
+      sheetTouchStartY = 0;
+    }, { passive: true });
 
     if (window.visualViewport) {
       window.visualViewport.addEventListener('resize', () => {
