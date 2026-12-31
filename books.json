@@ -6,6 +6,17 @@
     "genre": "Lịch sử giá không • Tranh bá",
     "description": "Lục Trầm xuyên không về thời loạn thế, khởi nghiệp từ bàn tay trắng ở Kinh Tương, chế tạo hỏa khí, xây dựng quân đội và tranh bá thiên hạ.",
     "accent": "#22c55e",
+    "cover": "covers/bach-y-thien-tu.jpg",
     "chaptersUrl": "chapters.json"
+  },
+  {
+    "id": "tieu-phu-tuc-an",
+    "title": "Tiểu Phú Tức An? Không, Bản Công Tử Ý Tại Thiên Hạ",
+    "author": "Đổ Thượng Tây Lâu",
+    "genre": "Lịch sử giá không • Làm ruộng • Quyền mưu",
+    "description": "Trần Tiểu Phú xuyên không về Đại Chu, vốn chỉ muốn tiểu phú tức an sống tiêu dao, nào ngờ tài hoa kinh diễm buộc phải bước vào vòng xoáy quyền mưu và tranh bá thiên hạ.",
+    "accent": "#38bdf8",
+    "cover": "covers/tieu-phu-tuc-an.jpg",
+    "chaptersUrl": "chapters_tieu_phu_tuc_an.json"
   }
 ]
