@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#07090f">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -45,7 +45,14 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html { scroll-behavior: smooth; }
+    html {
+      scroll-behavior: smooth;
+      touch-action: manipulation;
+    }
+
+    button, a, input, .chapter-item, .book-tile, .mini-tap {
+      touch-action: manipulation;
+    }
 
     body {
       background-color: var(--bg-base);
@@ -924,10 +931,16 @@
       flex-direction: column;
       gap: 16px;
       overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      height: 100dvh;
       transform: translateY(104%);
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       pointer-events: none;
     }
+
+    .sidebar-col::-webkit-scrollbar { display: none; }
 
     .sidebar-col.expanded {
       transform: translateY(0);
