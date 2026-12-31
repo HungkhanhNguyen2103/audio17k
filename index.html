@@ -1793,10 +1793,17 @@
     function updateMediaSessionMetadata(chap) {
       if (!('mediaSession' in navigator) || !chap) return;
       try {
+        const coverSrc = (currentBook && currentBook.cover)
+          ? new URL(currentBook.cover, window.location.href).href
+          : new URL('icon-512.png', window.location.href).href;
+        const mimeType = coverSrc.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg';
         navigator.mediaSession.metadata = new MediaMetadata({
           title: chap.title,
           artist: (currentBook && currentBook.author) || 'Audio Novel',
-          album: (currentBook && currentBook.title) || 'Audiobook Novel'
+          album: (currentBook && currentBook.title) || 'Audiobook Novel',
+          artwork: [
+            { src: coverSrc, sizes: '512x512', type: mimeType }
+          ]
         });
       } catch (e) {}
     }
