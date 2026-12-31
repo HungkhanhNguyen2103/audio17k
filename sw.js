@@ -1,4 +1,4 @@
-const CACHE_NAME = 'audio-novel-shell-v5';
+const CACHE_NAME = 'audio-novel-shell-v6';
 const SHELL_ASSETS = [
   './',
   './index.html',

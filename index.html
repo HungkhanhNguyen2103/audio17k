@@ -58,6 +58,7 @@
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       min-height: 100vh;
       line-height: 1.45;
+      overflow-x: hidden;
       padding-bottom: calc(96px + env(safe-area-inset-bottom));
     }
 
@@ -154,13 +155,13 @@
       margin: 0 auto;
       padding: 16px;
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 20px;
       align-items: start;
     }
 
-    .main-col { min-width: 0; }
-    .view-section { display: none; }
+    .main-col { min-width: 0; max-width: 100%; }
+    .view-section { display: none; min-width: 0; max-width: 100%; }
     .view-section.active { display: block; animation: fadeIn 0.2s ease; }
 
     @keyframes fadeIn {
@@ -657,8 +658,9 @@
     .chapter-list {
       list-style: none;
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 9px;
+      width: 100%;
     }
 
     .chapter-item {
@@ -674,6 +676,9 @@
       cursor: pointer;
       transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
       min-height: 64px;
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
     }
 
     .chapter-row {
@@ -682,6 +687,7 @@
       align-items: center;
       gap: 10px;
       width: 100%;
+      min-width: 0;
     }
 
     .chapter-item:hover {
@@ -723,14 +729,17 @@
       color: #032210;
     }
 
-    .chap-info { min-width: 0; flex: 1; }
+    .chap-info { min-width: 0; flex: 1; overflow: hidden; }
     .chap-title {
-      font-size: 0.92rem;
+      font-size: 0.91rem;
       font-weight: 600;
       color: #f1f5f9;
-      white-space: nowrap;
+      line-height: 1.32;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
       overflow: hidden;
-      text-overflow: ellipsis;
+      word-break: break-word;
     }
     .chapter-item.active .chap-title { color: #4ade80; font-weight: 700; }
     .chap-sub {
@@ -1016,13 +1025,16 @@
       letter-spacing: 0.05em;
     }
     .dock-title {
-      font-size: 1.15rem;
+      font-size: 1.08rem;
       font-weight: 800;
       color: #fff;
       max-width: 100%;
-      white-space: nowrap;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
       overflow: hidden;
-      text-overflow: ellipsis;
+      word-break: break-word;
       margin-top: 2px;
     }
     .dock-sub { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
@@ -1194,6 +1206,7 @@
       .brand-sub { display: none; }
       .brand-title { font-size: 0.96rem; }
       .nav-pill { padding: 5px 10px; font-size: 0.73rem; }
+      .chapter-item .play-tag { display: none; }
       .controls { gap: 8px; }
       .ctrl-btn { width: 38px; height: 38px; }
       .ctrl-btn.seek-step { padding: 0 9px; height: 34px; font-size: 0.73rem; }
