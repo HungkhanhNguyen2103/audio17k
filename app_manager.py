@@ -95,7 +95,8 @@ def sync_and_prune_r2_worker(start_chap, end_chap):
             if 'Contents' in page:
                 for obj in page['Contents']:
                     key = obj['Key']
-                    if key.lower().endswith('.mp3'):
+                    # Chỉ quản lý các file MP3 ở thư mục gốc (không đụng folder của bộ truyện khác như tieu-phu-tuc-an/)
+                    if '/' not in key and key.lower().endswith('.mp3'):
                         c_num = extract_chapter_number(key)
                         # Nếu file nằm ngoài dải start -> end thì đưa vào danh sách xóa
                         if c_num < start_chap or c_num > end_chap:
