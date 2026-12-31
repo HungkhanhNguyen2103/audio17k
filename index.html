@@ -18,23 +18,24 @@
   <style>
     :root {
       --bg-base: #07090f;
-      --bg-elevated: rgba(18, 22, 34, 0.78);
-      --bg-card: rgba(24, 29, 44, 0.68);
-      --bg-card-hover: rgba(34, 41, 62, 0.85);
+      --bg-surface: rgba(16, 20, 31, 0.84);
+      --bg-card: rgba(23, 28, 43, 0.72);
+      --bg-card-hover: rgba(33, 40, 60, 0.9);
       --bg-active: rgba(34, 197, 94, 0.14);
       --primary: #22c55e;
       --primary-2: #10b981;
-      --primary-glow: rgba(34, 197, 94, 0.32);
+      --primary-glow: rgba(34, 197, 94, 0.34);
       --accent: #38bdf8;
       --text-main: #f8fafc;
       --text-sub: #cbd5e1;
       --text-muted: #94a3b8;
       --border: rgba(255, 255, 255, 0.08);
       --border-strong: rgba(255, 255, 255, 0.16);
-      --radius-lg: 18px;
-      --radius-md: 13px;
+      --radius-xl: 22px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
       --radius-sm: 9px;
-      --blur: blur(20px);
+      --blur: blur(22px);
     }
 
     * {
@@ -44,46 +45,44 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html {
-      scroll-behavior: smooth;
-    }
+    html { scroll-behavior: smooth; }
 
     body {
       background-color: var(--bg-base);
       background-image:
-        radial-gradient(ellipse 70% 50% at 15% -10%, rgba(34, 197, 94, 0.13), transparent 60%),
-        radial-gradient(ellipse 65% 45% at 95% 5%, rgba(56, 189, 248, 0.12), transparent 60%),
-        radial-gradient(ellipse 60% 50% at 50% 100%, rgba(16, 185, 129, 0.07), transparent 60%);
+        radial-gradient(ellipse 75% 45% at 15% -10%, rgba(34, 197, 94, 0.14), transparent 60%),
+        radial-gradient(ellipse 65% 45% at 95% 0%, rgba(56, 189, 248, 0.12), transparent 60%),
+        radial-gradient(ellipse 60% 50% at 50% 105%, rgba(16, 185, 129, 0.08), transparent 60%);
+      background-attachment: fixed;
       color: var(--text-main);
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      min-height: 100dvh;
+      min-height: 100vh;
       line-height: 1.45;
-      overflow-x: hidden;
-      overscroll-behavior-y: none;
-      -webkit-text-size-adjust: 100%;
-      padding-bottom: calc(215px + env(safe-area-inset-bottom));
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
     }
 
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    body.kb-open .mobile-mini-player { display: none !important; }
+    body.player-expanded { overflow: hidden; }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.22); border-radius: 99px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.38); }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.4); }
 
-    /* TOP BAR */
+    /* TOP NAVIGATION */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 40;
-      padding-top: env(safe-area-inset-top, 0px);
-      background: rgba(7, 9, 15, 0.86);
+      background: rgba(7, 9, 15, 0.84);
       backdrop-filter: var(--blur);
       -webkit-backdrop-filter: var(--blur);
       border-bottom: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top);
     }
 
     .topbar-inner {
-      max-width: 1200px;
+      max-width: 1240px;
       margin: 0 auto;
       padding: 12px 16px;
       display: flex;
@@ -96,6 +95,7 @@
       display: flex;
       align-items: center;
       gap: 11px;
+      cursor: pointer;
       min-width: 0;
     }
 
@@ -112,490 +112,423 @@
       box-shadow: 0 6px 18px var(--primary-glow);
     }
 
-    .brand-text {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
+    .brand-text { display: flex; flex-direction: column; min-width: 0; }
+    .brand-title { font-size: 1.02rem; font-weight: 800; letter-spacing: -0.02em; color: #fff; }
+    .brand-sub { font-size: 0.71rem; color: var(--text-muted); }
 
-    .brand-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: #fff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .brand-sub {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .topbar-actions {
+    .nav-pills {
       display: flex;
       align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .badge {
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: #4ade80;
-      background: rgba(34, 197, 94, 0.13);
-      border: 1px solid rgba(34, 197, 94, 0.28);
-      padding: 5px 11px;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      padding: 3px;
       border-radius: 999px;
-      white-space: nowrap;
     }
 
-    .icon-pill {
+    .nav-pill {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border);
-      color: var(--text-sub);
-      padding: 6px 11px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      font-family: inherit;
-      cursor: pointer;
-      transition: all 0.2s ease;
+      transition: all 0.18s ease;
     }
 
-    .icon-pill:hover {
-      background: rgba(255, 255, 255, 0.12);
-      border-color: var(--border-strong);
-      color: #fff;
+    .nav-pill:hover { color: #fff; }
+    .nav-pill.active {
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
     }
 
-    /* MAIN LAYOUT */
+    /* MAIN SHELL */
     .app-shell {
-      max-width: 1200px;
+      max-width: 1240px;
       margin: 0 auto;
       padding: 16px;
       display: grid;
       grid-template-columns: 1fr;
-      gap: 18px;
+      gap: 20px;
       align-items: start;
     }
 
-    /* PLAYER PANEL (Mobile = Bottom Dock, Desktop = Sticky Left Sidebar) */
-    .player-panel {
-      position: fixed;
-      left: 10px;
-      right: 10px;
-      bottom: calc(10px + env(safe-area-inset-bottom));
-      z-index: 50;
-      background: rgba(13, 17, 28, 0.94);
-      backdrop-filter: blur(26px);
-      -webkit-backdrop-filter: blur(26px);
-      border: 1px solid var(--border-strong);
-      border-radius: 20px;
-      padding: 13px 16px 14px;
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+    .main-col { min-width: 0; }
+    .view-section { display: none; }
+    .view-section.active { display: block; animation: fadeIn 0.2s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Visual Disc Artwork (Desktop Only) */
-    .artwork-card {
+    /* CONTINUE LISTENING BANNER (LIBRARY) */
+    .continue-banner {
       display: none;
-    }
-
-    .dock-meta {
-      display: flex;
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.16), rgba(16, 24, 42, 0.92) 65%);
+      border: 1px solid rgba(34, 197, 94, 0.34);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      margin-bottom: 20px;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
     }
 
-    .dock-left {
+    .continue-banner.show { display: flex; }
+
+    .continue-left {
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      gap: 14px;
       min-width: 0;
       flex: 1;
     }
 
-    .dock-title {
-      font-size: 0.94rem;
-      font-weight: 700;
-      color: #fff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .dock-sub {
-      font-size: 0.73rem;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .dock-tools {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .chip-btn {
-      background: rgba(255, 255, 255, 0.07);
-      color: var(--text-sub);
-      border: 1px solid var(--border);
-      padding: 5px 9px;
-      border-radius: 9px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      font-family: inherit;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      transition: all 0.2s ease;
-    }
-
-    .chip-btn:hover {
-      background: rgba(255, 255, 255, 0.13);
-      color: #fff;
-      border-color: var(--border-strong);
-    }
-
-    .chip-btn.active {
-      background: rgba(34, 197, 94, 0.16);
-      color: #4ade80;
-      border-color: rgba(34, 197, 94, 0.35);
-    }
-
-    .progress-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .time-lbl {
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
-      min-width: 38px;
-    }
-
-    .time-lbl.right { text-align: right; }
-
-    .seek-slider {
-      flex: 1;
-      -webkit-appearance: none;
-      appearance: none;
-      height: 5px;
-      border-radius: 999px;
-      background: linear-gradient(to right, var(--primary) 0%, var(--primary) var(--progress, 0%), rgba(255, 255, 255, 0.14) var(--progress, 0%), rgba(255, 255, 255, 0.14) 100%);
-      outline: none;
-      cursor: pointer;
-      transition: height 0.15s ease;
-    }
-
-    .seek-slider:hover { height: 7px; }
-
-    .seek-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #fff;
-      border: 2.5px solid var(--primary);
-      cursor: pointer;
-      box-shadow: 0 0 10px var(--primary-glow);
-      transition: transform 0.15s ease;
-    }
-
-    .seek-slider::-webkit-slider-thumb:hover { transform: scale(1.18); }
-
-    .seek-slider::-moz-range-thumb {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #fff;
-      border: 2.5px solid var(--primary);
-      cursor: pointer;
-    }
-
-    .controls {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .ctrl-btn {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid transparent;
-      color: var(--text-sub);
-      cursor: pointer;
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: 700;
-      transition: all 0.18s ease;
-    }
-
-    .ctrl-btn:hover {
-      color: #fff;
-      background: rgba(255, 255, 255, 0.1);
-      border-color: var(--border);
-      transform: scale(1.05);
-    }
-
-    .ctrl-btn:active { transform: scale(0.95); }
-
-    .ctrl-btn.seek-step {
-      width: auto;
-      padding: 0 11px;
-      border-radius: 999px;
-      height: 34px;
-      font-size: 0.76rem;
-    }
-
-    .play-btn {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--primary), var(--primary-2));
-      color: #032210;
-      border: none;
-      box-shadow: 0 6px 22px var(--primary-glow);
-    }
-
-    .play-btn:hover {
-      background: linear-gradient(135deg, #4ade80, var(--primary));
-      color: #02180b;
-      transform: scale(1.07);
-      border-color: transparent;
-    }
-
-    .kbd-hint {
-      display: none;
-    }
-
-    /* SYNC PANEL (Local Only) */
-    .sync-card {
-      background: var(--bg-elevated);
-      backdrop-filter: var(--blur);
-      -webkit-backdrop-filter: var(--blur);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .sync-card-title {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--text-sub);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .range-inputs {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .num-input {
-      width: 100%;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 9px 10px;
-      font-size: 0.85rem;
-      color: #fff;
-      font-family: inherit;
-      outline: none;
-      text-align: center;
-      transition: border-color 0.2s, background 0.2s;
-    }
-
-    .num-input:focus {
-      border-color: var(--primary);
-      background: rgba(255, 255, 255, 0.08);
-    }
-
-    .range-sep {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      flex-shrink: 0;
-    }
-
-    .sync-buttons {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 9px;
-    }
-
-    .btn {
-      border: none;
+    .continue-thumb {
+      width: 52px;
+      height: 68px;
       border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      font-family: inherit;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      transition: all 0.2s ease;
-    }
-
-    .btn-refresh {
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      color: #7dd3fc;
-    }
-
-    .btn-refresh:hover:not(:disabled) {
-      background: rgba(56, 189, 248, 0.22);
-      color: #fff;
-    }
-
-    .btn-sync {
-      background: linear-gradient(135deg, var(--primary), var(--primary-2));
-      color: #032210;
-    }
-
-    .btn-sync:hover:not(:disabled) {
-      filter: brightness(1.06);
-      transform: translateY(-1px);
-    }
-
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    /* LIBRARY / MULTI-BOOK STRIP */
-    .library-shelf {
-      margin-bottom: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .books-strip {
-      display: flex;
-      gap: 10px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      scrollbar-width: none;
-    }
-
-    .books-strip::-webkit-scrollbar { display: none; }
-
-    .book-card {
-      flex: 0 0 auto;
-      min-width: 230px;
-      max-width: 290px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .book-card:hover {
-      background: var(--bg-card-hover);
-      border-color: var(--border-strong);
-      transform: translateY(-1px);
-    }
-
-    .book-card.active {
-      background: rgba(34, 197, 94, 0.14);
-      border-color: rgba(34, 197, 94, 0.5);
-      box-shadow: 0 6px 20px rgba(34, 197, 94, 0.12);
-    }
-
-    .book-cover {
-      width: 44px;
-      height: 56px;
       flex-shrink: 0;
-      border-radius: 9px;
-      background: linear-gradient(145deg, var(--primary), #0f766e);
-      color: #032210;
-      font-weight: 800;
-      font-size: 1rem;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: #032210;
+      background: linear-gradient(145deg, var(--primary), #0f766e);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
     }
 
-    .book-meta { min-width: 0; flex: 1; }
-    .book-title {
-      font-size: 0.9rem;
+    .continue-info { min-width: 0; flex: 1; }
+    .continue-kicker {
+      font-size: 0.68rem;
       font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #4ade80;
+    }
+    .continue-title {
+      font-size: 0.98rem;
+      font-weight: 800;
       color: #fff;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      margin-top: 2px;
     }
-    .book-author {
-      font-size: 0.72rem;
-      color: var(--text-muted);
+    .continue-sub {
+      font-size: 0.76rem;
+      color: var(--text-sub);
       margin-top: 2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .book-genre {
-      font-size: 0.68rem;
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #032210;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+      box-shadow: 0 6px 20px var(--primary-glow);
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+
+    .btn-primary:hover { filter: brightness(1.07); transform: translateY(-1px); }
+    .btn-primary:active { transform: scale(0.97); }
+
+    /* LIBRARY HEADER + BOOKSHELF GRID (2:3 COVERS) */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+
+    .section-count {
+      font-size: 0.75rem;
+      font-weight: 700;
       color: #4ade80;
+      background: rgba(34, 197, 94, 0.13);
+      border: 1px solid rgba(34, 197, 94, 0.28);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .book-tile {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 11px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .book-tile:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-3px);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .book-tile.active {
+      border-color: rgba(34, 197, 94, 0.55);
+      box-shadow: 0 10px 28px rgba(34, 197, 94, 0.14);
+    }
+
+    .book-poster {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px;
+      background: linear-gradient(155deg, #16a34a 0%, #0f766e 50%, #0b1220 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .book-poster img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .book-poster::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(7, 9, 15, 0.1) 0%, rgba(7, 9, 15, 0.25) 45%, rgba(7, 9, 15, 0.86) 100%);
+      pointer-events: none;
+    }
+
+    .poster-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .poster-badge {
+      font-size: 0.64rem;
+      font-weight: 700;
+      background: rgba(7, 9, 15, 0.62);
+      backdrop-filter: blur(8px);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .poster-monogram {
+      position: relative;
+      z-index: 2;
+      margin: auto 0;
+      font-size: 2.4rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: rgba(255, 255, 255, 0.9);
+      text-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      align-self: center;
+    }
+
+    .poster-bottom {
+      position: relative;
+      z-index: 2;
+    }
+
+    .poster-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .poster-author {
+      font-size: 0.72rem;
+      color: #cbd5e1;
       margin-top: 3px;
-      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    /* RIGHT / MAIN CONTENT: SEARCH + CHAPTER LIST */
-    .library-section {
-      min-width: 0;
+    .tile-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
 
+    .tile-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .tile-stats strong { color: #4ade80; font-weight: 700; }
+
+    /* BOOK DETAIL VIEW */
+    .back-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--border-strong);
+      color: #fff;
+    }
+
+    .book-hero {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .hero-cover {
+      width: 90px;
+      aspect-ratio: 2 / 3;
+      flex-shrink: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(155deg, #16a34a 0%, #0f766e 55%, #0b1220 100%);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      position: relative;
+    }
+
+    .hero-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .hero-body { min-width: 0; flex: 1; }
+    .hero-genre {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #4ade80;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .hero-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #fff;
+      margin-top: 3px;
+    }
+    .hero-author {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .hero-desc {
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      margin-top: 8px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    /* CHAPTER TOOLBAR, RANGE GROUPS & LIST */
     .toolbar {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       margin-bottom: 10px;
     }
 
-    .search-wrap {
-      position: relative;
-      flex: 1;
-    }
-
+    .search-wrap { position: relative; flex: 1; min-width: 0; }
     .search-icon {
       position: absolute;
       left: 13px;
@@ -607,11 +540,11 @@
 
     .search-box {
       width: 100%;
-      background: var(--bg-elevated);
+      background: var(--bg-surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 11px 14px 11px 38px;
-      font-size: 0.88rem;
+      padding: 10px 14px 10px 38px;
+      font-size: 0.86rem;
       color: #fff;
       font-family: inherit;
       outline: none;
@@ -619,17 +552,66 @@
     }
 
     .search-box::placeholder { color: var(--text-muted); }
-
     .search-box:focus {
       border-color: rgba(34, 197, 94, 0.55);
       box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.12);
     }
 
+    .sort-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+
+    .sort-btn:hover { border-color: var(--border-strong); color: #fff; }
+
+    .group-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .group-chips::-webkit-scrollbar { display: none; }
+    .group-chips.hidden { display: none; }
+
+    .group-chip {
+      flex: 0 0 auto;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-family: inherit;
+      font-size: 0.73rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .group-chip:hover { color: #fff; border-color: var(--border-strong); }
+    .group-chip.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.42);
+      color: #7dd3fc;
+    }
+
     .status-bar {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--text-muted);
       margin-bottom: 12px;
-      padding: 0 4px;
+      padding: 0 2px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -673,7 +655,7 @@
     }
 
     .chapter-item {
-      padding: 13px 15px 11px;
+      padding: 13px 14px 11px;
       background: var(--bg-card);
       backdrop-filter: var(--blur);
       -webkit-backdrop-filter: var(--blur);
@@ -691,7 +673,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       width: 100%;
     }
 
@@ -703,17 +685,66 @@
 
     .chapter-item.active {
       background: var(--bg-active);
-      border-color: rgba(34, 197, 94, 0.5);
+      border-color: rgba(34, 197, 94, 0.52);
       box-shadow: 0 6px 24px rgba(34, 197, 94, 0.12);
     }
 
-    .chapter-item.completed:not(.active) {
-      opacity: 0.78;
+    .chapter-item.completed:not(.active) { opacity: 0.76; }
+    .chapter-item.completed:not(.active):hover { opacity: 1; }
+
+    .chap-meta { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+    .chap-index {
+      min-width: 36px;
+      height: 34px;
+      padding: 0 6px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
     }
 
-    .chapter-item.completed:not(.active):hover {
-      opacity: 1;
+    .chapter-item.active .chap-index {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      border-color: transparent;
+      color: #032210;
     }
+
+    .chap-info { min-width: 0; flex: 1; }
+    .chap-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chapter-item.active .chap-title { color: #4ade80; font-weight: 700; }
+    .chap-sub {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chap-right {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .chapter-item.active .chap-right { color: #4ade80; }
 
     .chap-progress-track {
       width: 100%;
@@ -730,9 +761,7 @@
       transition: width 0.25s ease;
     }
 
-    .chapter-item.completed .chap-progress-fill {
-      background: var(--primary);
-    }
+    .chapter-item.completed .chap-progress-fill { background: var(--primary); }
 
     .done-toggle {
       width: 26px;
@@ -761,108 +790,373 @@
       color: #4ade80;
     }
 
-    .chap-meta {
-      display: flex;
-      align-items: center;
-      gap: 13px;
-      min-width: 0;
-    }
-
-    .chap-index {
-      width: 34px;
-      height: 34px;
-      flex-shrink: 0;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .chapter-item.active .chap-index {
-      background: linear-gradient(135deg, var(--primary), var(--primary-2));
-      border-color: transparent;
-      color: #032210;
-    }
-
-    .chap-info {
-      min-width: 0;
-    }
-
-    .chap-title {
-      font-size: 0.93rem;
-      font-weight: 600;
-      color: #f1f5f9;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .chapter-item.active .chap-title { color: #4ade80; font-weight: 700; }
-
-    .chap-sub {
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .chap-right {
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-
-    .chapter-item.active .chap-right { color: #4ade80; }
-
-    /* Animated Equalizer Bars */
-    .eq-bars {
-      display: none;
-      align-items: flex-end;
-      gap: 2.5px;
-      height: 14px;
-    }
-
-    .eq-bars span {
-      width: 3px;
-      border-radius: 2px;
-      background: var(--primary);
-      height: 4px;
-    }
-
+    /* Animated Equalizer */
+    .eq-bars { display: none; align-items: flex-end; gap: 2.5px; height: 14px; }
+    .eq-bars span { width: 3px; border-radius: 2px; background: var(--primary); height: 4px; }
     .chapter-item.active.is-playing .eq-bars { display: inline-flex; }
     .chapter-item.active.is-playing .play-tag { display: none; }
     .chapter-item.active.is-playing .eq-bars span:nth-child(1) { animation: eqBounce 0.75s ease-in-out infinite alternate; }
     .chapter-item.active.is-playing .eq-bars span:nth-child(2) { animation: eqBounce 0.55s ease-in-out 0.15s infinite alternate; }
     .chapter-item.active.is-playing .eq-bars span:nth-child(3) { animation: eqBounce 0.85s ease-in-out 0.3s infinite alternate; }
 
-    @keyframes eqBounce {
-      from { height: 4px; }
-      to { height: 14px; }
+    @keyframes eqBounce { from { height: 4px; } to { height: 14px; } }
+    @keyframes discSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    /* MOBILE MINI-PLAYER (BOTTOM FLOATING BAR) */
+    .mobile-mini-player {
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      z-index: 48;
+      background: rgba(15, 19, 32, 0.95);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
     }
 
-    @keyframes discSpin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
+    .mini-progress-bar {
+      width: 100%;
+      height: 2.5px;
+      background: rgba(255, 255, 255, 0.08);
     }
 
-    /* DESKTOP / WIDE TABLET LAYOUT (>= 880px) */
-    @media (min-width: 880px) {
-      body {
-        padding-bottom: 40px;
-      }
+    .mini-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.25s linear;
+    }
 
-      .topbar-inner {
-        padding: 14px 24px;
-      }
+    .mini-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+    }
+
+    .mini-tap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .mini-disc {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, var(--primary), #0f766e);
+      color: #032210;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-meta { min-width: 0; flex: 1; }
+    .mini-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mini-sub {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .mini-play-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #032210;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 14px var(--primary-glow);
+    }
+
+    /* FULL PLAYER PANEL (Mobile = Slide-up Full-screen Sheet, Desktop = Sticky Left Sidebar) */
+    .sidebar-col {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(7, 9, 15, 0.98);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      padding: calc(16px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+      transform: translateY(104%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .sidebar-col.expanded {
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sheet-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .player-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .artwork-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 26px 16px;
+      border-radius: 20px;
+      background: radial-gradient(circle at 30% 20%, rgba(34, 197, 94, 0.22), rgba(15, 23, 42, 0.88) 76%);
+      border: 1px solid rgba(34, 197, 94, 0.2);
+    }
+
+    .disc-ring {
+      width: 144px;
+      height: 144px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #0f172a, #1e293b, #0f172a, #1e293b, #0f172a);
+      border: 2px solid rgba(34, 197, 94, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.5), 0 0 32px rgba(34, 197, 94, 0.16);
+      animation: discSpin 14s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .player-panel.is-playing .disc-ring { animation-play-state: running; }
+
+    .disc-core {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #032210;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 7px rgba(15, 23, 42, 0.92);
+    }
+
+    .dock-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .dock-left { width: 100%; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+    .dock-book {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #4ade80;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .dock-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #fff;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .dock-sub { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
+
+    .dock-tools { display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+    .chip-btn {
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+    }
+
+    .chip-btn:hover { background: rgba(255, 255, 255, 0.14); color: #fff; border-color: var(--border-strong); }
+    .chip-btn.active { background: rgba(34, 197, 94, 0.16); color: #4ade80; border-color: rgba(34, 197, 94, 0.38); }
+
+    .progress-wrap { display: flex; align-items: center; gap: 10px; }
+    .time-lbl { font-size: 0.74rem; font-weight: 600; color: var(--text-muted); font-variant-numeric: tabular-nums; min-width: 44px; }
+    .time-lbl.right { text-align: right; }
+
+    .seek-slider {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(to right, var(--primary) 0%, var(--primary) var(--progress, 0%), rgba(255, 255, 255, 0.15) var(--progress, 0%), rgba(255, 255, 255, 0.15) 100%);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .seek-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      border: 3px solid var(--primary);
+      cursor: pointer;
+      box-shadow: 0 0 10px var(--primary-glow);
+    }
+
+    .seek-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      border: 3px solid var(--primary);
+      cursor: pointer;
+    }
+
+    .controls { display: flex; justify-content: center; align-items: center; gap: 14px; }
+
+    .ctrl-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid transparent;
+      color: var(--text-sub);
+      cursor: pointer;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      transition: all 0.18s ease;
+    }
+
+    .ctrl-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.11); border-color: var(--border); transform: scale(1.05); }
+    .ctrl-btn:active { transform: scale(0.95); }
+    .ctrl-btn.seek-step { width: auto; padding: 0 12px; border-radius: 999px; height: 36px; font-size: 0.77rem; }
+
+    .play-btn {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #032210;
+      border: none;
+      box-shadow: 0 8px 24px var(--primary-glow);
+    }
+
+    .play-btn:hover { background: linear-gradient(135deg, #4ade80, var(--primary)); color: #02180b; transform: scale(1.06); }
+
+    .kbd-hint { display: none; }
+
+    /* SYNC PANEL (LOCAL ONLY) */
+    .sync-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .sync-card-title { font-size: 0.76rem; font-weight: 700; color: var(--text-sub); text-transform: uppercase; letter-spacing: 0.05em; }
+    .range-inputs { display: flex; align-items: center; gap: 8px; }
+    .num-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      font-size: 0.84rem;
+      color: #fff;
+      font-family: inherit;
+      outline: none;
+      text-align: center;
+    }
+    .num-input:focus { border-color: var(--primary); }
+    .range-sep { color: var(--text-muted); }
+    .sync-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.2s ease;
+    }
+    .btn-refresh { background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.28); color: #7dd3fc; }
+    .btn-refresh:hover:not(:disabled) { background: rgba(56, 189, 248, 0.22); color: #fff; }
+    .btn-sync { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #032210; }
+    .btn-sync:hover:not(:disabled) { filter: brightness(1.06); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* TABLET / DESKTOP LAYOUT (>= 900px) */
+    @media (min-width: 900px) {
+      body { padding-bottom: 40px; }
+      .topbar-inner { padding: 14px 24px; }
+      .mobile-mini-player { display: none !important; }
+      .sheet-header { display: none; }
 
       .app-shell {
         padding: 24px;
@@ -873,92 +1167,27 @@
       .sidebar-col {
         position: sticky;
         top: 82px;
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
+        inset: auto;
+        z-index: 10;
+        background: transparent;
+        backdrop-filter: none;
+        padding: 0;
+        transform: none !important;
+        pointer-events: auto;
+        overflow: visible;
       }
 
       .player-panel {
-        position: static;
-        left: auto;
-        right: auto;
-        bottom: auto;
-        border-radius: 22px;
-        padding: 22px 20px;
-        background: var(--bg-elevated);
+        flex: none;
+        border-radius: var(--radius-xl);
+        padding: 20px;
+        background: var(--bg-surface);
         border: 1px solid var(--border);
-        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-        gap: 16px;
+        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.05);
       }
 
-      .artwork-card {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        padding: 22px 16px;
-        border-radius: 16px;
-        background: radial-gradient(circle at 30% 20%, rgba(34, 197, 94, 0.2), rgba(15, 23, 42, 0.85) 75%);
-        border: 1px solid rgba(34, 197, 94, 0.18);
-        position: relative;
-        overflow: hidden;
-      }
-
-      .disc-ring {
-        width: 112px;
-        height: 112px;
-        border-radius: 50%;
-        background: conic-gradient(from 0deg, #0f172a, #1e293b, #0f172a, #1e293b, #0f172a);
-        border: 2px solid rgba(34, 197, 94, 0.38);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 28px rgba(34, 197, 94, 0.14);
-        animation: discSpin 14s linear infinite;
-        animation-play-state: paused;
-      }
-
-      .player-panel.is-playing .disc-ring {
-        animation-play-state: running;
-      }
-
-      .disc-core {
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        background: linear-gradient(135deg, var(--primary), var(--primary-2));
-        color: #032210;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 0 0 6px rgba(15, 23, 42, 0.9);
-      }
-
-      .dock-meta {
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-        gap: 10px;
-      }
-
-      .dock-left {
-        width: 100%;
-        align-items: center;
-      }
-
-      .dock-title {
-        font-size: 1.08rem;
-        max-width: 100%;
-      }
-
-      .controls {
-        gap: 12px;
-      }
-
-      .play-btn {
-        width: 54px;
-        height: 54px;
-      }
+      .disc-ring { width: 118px; height: 118px; }
+      .disc-core { width: 40px; height: 40px; }
 
       .kbd-hint {
         display: flex;
@@ -967,7 +1196,7 @@
         gap: 8px;
         font-size: 0.7rem;
         color: var(--text-muted);
-        padding-top: 6px;
+        padding-top: 8px;
         border-top: 1px solid var(--border);
       }
 
@@ -980,81 +1209,67 @@
         color: var(--text-sub);
       }
 
-      .sync-card {
-        margin-bottom: 0;
-      }
-
-      .chapter-list {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 11px;
-      }
+      .books-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+      .chapter-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+      .hero-cover { width: 112px; }
     }
 
-    @media (max-width: 879px) {
-      input[type="text"], input[type="number"], .search-box, .num-input { font-size: 16px !important; }
-      body.kb-open .player-panel { display: none !important; }
-      .player-panel {
-        left: 8px;
-        right: 8px;
-        bottom: calc(8px + env(safe-area-inset-bottom, 0px));
-        padding: 12px 14px 13px;
-        border-radius: 22px;
-      }
-      .ctrl-btn { width: 44px; height: 44px; }
-      .ctrl-btn.seek-step { height: 38px; padding: 0 12px; font-size: 0.8rem; }
-      .play-btn { width: 52px; height: 52px; }
-      .chip-btn { min-height: 34px; padding: 6px 10px; }
-      .seek-slider { height: 6px; }
-      .seek-slider::-webkit-slider-thumb { width: 18px; height: 18px; }
-      .controls { gap: 10px; justify-content: space-between; padding: 0 4px; }
-      .topbar-inner { padding: 10px 14px; }
-      .app-shell { padding: 12px; }
-    }
-
-    @media (min-width: 1140px) {
-      .app-shell {
-        grid-template-columns: 370px 1fr;
-      }
+    @media (min-width: 1160px) {
+      .app-shell { grid-template-columns: 370px 1fr; }
+      .books-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand">
+      <div class="brand" onclick="switchView('library')">
         <div class="brand-icon" aria-hidden="true">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
         </div>
         <div class="brand-text">
           <span class="brand-title">Audio Novel</span>
-          <span class="brand-sub">Trình phát truyện nói đa nền tảng</span>
+          <span class="brand-sub">Thư viện truyện nói cá nhân</span>
         </div>
       </div>
 
-      <div class="topbar-actions">
-        <button class="icon-pill" id="btnJumpActive" onclick="scrollToActive()" title="Cuộn tới chương đang nghe">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>
-          <span>Đang nghe</span>
+      <nav class="nav-pills" aria-label="Điều hướng chính">
+        <button class="nav-pill" id="navLibrary" onclick="switchView('library')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          <span>Thư viện</span>
         </button>
-        <span class="badge" id="fileCount">0 MP3</span>
-      </div>
+        <button class="nav-pill active" id="navBook" onclick="switchView('book')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          <span>Chương</span>
+        </button>
+      </nav>
     </div>
   </header>
 
   <main class="app-shell">
-    <!-- CỘT TRÁI TRÊN PC / BOTTOM DOCK TRÊN ĐIỆN THOẠI -->
-    <aside class="sidebar-col">
-      <section class="player-panel" id="playerPanel" aria-label="Trình phát âm thanh">
+    <!-- TRÌNH PHÁT: CỘT TRÁI CỐ ĐỊNH TRÊN PC / FULL-SCREEN SHEET TRÊN ĐIỆN THOẠI -->
+    <aside class="sidebar-col" id="playerSheet" aria-label="Trình phát âm thanh">
+      <div class="sheet-header">
+        <button class="btn-ghost" onclick="closeMobilePlayer()" aria-label="Thu gọn trình phát">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          <span>Thu gọn</span>
+        </button>
+        <span class="sheet-label">Đang phát</span>
+        <span style="width:76px;"></span>
+      </div>
+
+      <section class="player-panel" id="playerPanel">
         <div class="artwork-card">
           <div class="disc-ring">
             <div class="disc-core">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>
             </div>
           </div>
         </div>
 
         <div class="dock-meta">
           <div class="dock-left">
+            <div class="dock-book" id="trackBook">Audio Novel</div>
             <div class="dock-title" id="trackName">Chưa chọn chương</div>
             <div class="dock-sub" id="trackSub">Chọn chương để bắt đầu nghe</div>
           </div>
@@ -1091,67 +1306,159 @@
           <span><kbd>P</kbd>/<kbd>N</kbd> Đổi chương</span>
         </div>
       </section>
-
-      <!-- Thanh lọc & đồng bộ R2 (Chỉ hiện ở Local) -->
-      <section class="sync-card" id="syncPanel">
-        <div class="sync-card-title">
-          <span>Đồng bộ Cloudflare R2</span>
-        </div>
-        <div class="range-inputs">
-          <input type="number" class="num-input" id="chapStart" placeholder="Từ chap" min="1">
-          <span class="range-sep">➝</span>
-          <input type="number" class="num-input" id="chapEnd" placeholder="Đến chap" min="1">
-        </div>
-        <div class="sync-buttons">
-          <button class="btn btn-refresh" id="btnRefresh" onclick="loadChapters()">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-            Quét Local
-          </button>
-          <button class="btn btn-sync" id="btnSync" onclick="startSyncAndPruneR2()">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
-            Đồng bộ R2
-          </button>
-        </div>
-      </section>
     </aside>
 
-    <!-- CỘT PHẢI: THƯ VIỆN + TÌM KIẾM + DANH SÁCH CHƯƠNG -->
-    <section class="library-section">
-      <div class="library-shelf" id="libraryShelf">
-        <div class="books-strip" id="booksStrip"></div>
-      </div>
-
-      <div class="toolbar">
-        <div class="search-wrap">
-          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input type="text" class="search-box" id="searchBox" placeholder="Tìm nhanh theo số hoặc tên chương..." oninput="filterChapters()">
+    <!-- NỘI DUNG CHÍNH: 2 MÀN HÌNH (THƯ VIỆN / CHI TIẾT TRUYỆN) -->
+    <div class="main-col">
+      <!-- MÀN HÌNH 1: THƯ VIỆN TRUYỆN -->
+      <section class="view-section" id="viewLibrary">
+        <div class="continue-banner" id="continueBanner">
+          <div class="continue-left">
+            <div class="continue-thumb" id="continueThumb">BY</div>
+            <div class="continue-info">
+              <div class="continue-kicker">Tiếp tục nghe</div>
+              <div class="continue-title" id="continueTitle">Bạch Y Thiên Tử</div>
+              <div class="continue-sub" id="continueSub">Chương 500 • 0:00</div>
+            </div>
+          </div>
+          <button class="btn-primary" onclick="resumeFromBanner()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            <span>Nghe tiếp</span>
+          </button>
         </div>
-      </div>
 
-      <div class="status-bar">
-        <span id="syncMsg">Sẵn sàng</span>
-        <div class="filter-tabs" role="tablist" aria-label="Lọc trạng thái chương">
-          <button class="filter-tab active" data-filter="all" onclick="setFilterMode('all')">Tất cả</button>
-          <button class="filter-tab" data-filter="unheard" onclick="setFilterMode('unheard')">Chưa xong</button>
-          <button class="filter-tab" data-filter="done" onclick="setFilterMode('done')">Đã xong</button>
+        <div class="section-head">
+          <h1 class="section-title">Kệ sách của bạn</h1>
+          <span class="section-count" id="bookCountBadge">1 bộ truyện</span>
         </div>
-      </div>
 
-      <ul class="chapter-list" id="chapterList"></ul>
-    </section>
+        <div class="toolbar" style="margin-bottom: 14px;">
+          <div class="search-wrap">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" class="search-box" id="bookSearchBox" placeholder="Tìm tên truyện, tác giả, thể loại..." oninput="renderBooksGrid()">
+          </div>
+        </div>
+
+        <div class="books-grid" id="booksGrid"></div>
+      </section>
+
+      <!-- MÀN HÌNH 2: CHI TIẾT TRUYỆN & DANH SÁCH CHƯƠNG -->
+      <section class="view-section active" id="viewBook">
+        <div class="back-bar">
+          <button class="btn-ghost" onclick="switchView('library')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            <span>Thư viện</span>
+          </button>
+          <span class="section-count" id="fileCount">0 MP3</span>
+        </div>
+
+        <div class="book-hero">
+          <div class="hero-cover" id="heroCover">BY</div>
+          <div class="hero-body">
+            <div class="hero-genre" id="heroGenre">Lịch sử giá không • Tranh bá</div>
+            <h2 class="hero-title" id="heroTitle">Bạch Y Thiên Tử</h2>
+            <div class="hero-author" id="heroAuthor">Đông Hữu Phù Tô</div>
+            <p class="hero-desc" id="heroDesc"></p>
+            <div class="hero-actions">
+              <button class="btn-primary" id="heroPlayBtn" onclick="playOrResumeBook()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                <span>Nghe tiếp</span>
+              </button>
+              <button class="btn-ghost" onclick="scrollToActive()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>
+                <span>Chương đang nghe</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Thanh lọc & đồng bộ R2 (Chỉ hiện ở Local) -->
+        <section class="sync-card" id="syncPanel">
+          <div class="sync-card-title">Đồng bộ Cloudflare R2 (Local)</div>
+          <div class="range-inputs">
+            <input type="number" class="num-input" id="chapStart" placeholder="Từ chap" min="1">
+            <span class="range-sep">➝</span>
+            <input type="number" class="num-input" id="chapEnd" placeholder="Đến chap" min="1">
+          </div>
+          <div class="sync-buttons">
+            <button class="btn btn-refresh" id="btnRefresh" onclick="loadChapters()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+              Quét Local
+            </button>
+            <button class="btn btn-sync" id="btnSync" onclick="startSyncAndPruneR2()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+              Đồng bộ R2
+            </button>
+          </div>
+        </section>
+
+        <div class="toolbar">
+          <div class="search-wrap">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" class="search-box" id="searchBox" placeholder="Tìm nhanh theo số hoặc tên chương..." oninput="filterChapters()">
+          </div>
+          <button class="sort-btn" id="sortBtn" onclick="toggleSortOrder()" title="Đảo thứ tự chương">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m3 16 4 4 4-4M7 20V4M21 8l-4-4-4 4M17 4v16"/></svg>
+            <span id="sortLabel">Cũ → Mới</span>
+          </button>
+        </div>
+
+        <div class="group-chips hidden" id="groupChips"></div>
+
+        <div class="status-bar">
+          <span id="syncMsg">Sẵn sàng</span>
+          <div class="filter-tabs" role="tablist" aria-label="Lọc trạng thái chương">
+            <button class="filter-tab active" data-filter="all" onclick="setFilterMode('all')">Tất cả</button>
+            <button class="filter-tab" data-filter="unheard" onclick="setFilterMode('unheard')">Chưa xong</button>
+            <button class="filter-tab" data-filter="done" onclick="setFilterMode('done')">Đã xong</button>
+          </div>
+        </div>
+
+        <ul class="chapter-list" id="chapterList"></ul>
+      </section>
+    </div>
   </main>
+
+  <!-- MINI-PLAYER GỌN 1 DÒNG CHO ĐIỆN THOẠI (BẤM ĐỂ MỞ FULL-SCREEN PLAYER) -->
+  <div class="mobile-mini-player" id="mobileMiniPlayer">
+    <div class="mini-progress-bar">
+      <div class="mini-progress-fill" id="miniProgressFill"></div>
+    </div>
+    <div class="mini-row">
+      <div class="mini-tap" onclick="openMobilePlayer()">
+        <div class="mini-disc" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>
+        </div>
+        <div class="mini-meta">
+          <div class="mini-title" id="miniTitle">Chưa chọn chương</div>
+          <div class="mini-sub" id="miniSub">Chạm để mở trình phát</div>
+        </div>
+      </div>
+      <div class="mini-actions">
+        <button class="mini-play-btn" id="miniPlayBtn" onclick="togglePlay()" aria-label="Phát hoặc tạm dừng"></button>
+      </div>
+    </div>
+  </div>
 
   <audio id="audioEl" preload="metadata" playsinline></audio>
 
   <script>
     const ICON_PLAY = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="margin-left:2px;"><path d="M8 5v14l11-7z"/></svg>';
     const ICON_PAUSE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>';
+    const ICON_CHECK = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
 
     const audioEl = document.getElementById('audioEl');
+    const playerSheet = document.getElementById('playerSheet');
     const playerPanel = document.getElementById('playerPanel');
+    const trackBook = document.getElementById('trackBook');
     const trackName = document.getElementById('trackName');
     const trackSub = document.getElementById('trackSub');
+    const miniTitle = document.getElementById('miniTitle');
+    const miniSub = document.getElementById('miniSub');
+    const miniPlayBtn = document.getElementById('miniPlayBtn');
+    const miniProgressFill = document.getElementById('miniProgressFill');
     const chapterList = document.getElementById('chapterList');
+    const groupChips = document.getElementById('groupChips');
     const syncMsg = document.getElementById('syncMsg');
     const syncPanel = document.getElementById('syncPanel');
     const btnSync = document.getElementById('btnSync');
@@ -1165,10 +1472,40 @@
     const curTime = document.getElementById('curTime');
     const durTime = document.getElementById('durTime');
     const searchBox = document.getElementById('searchBox');
+    const sortLabel = document.getElementById('sortLabel');
     const chapStart = document.getElementById('chapStart');
     const chapEnd = document.getElementById('chapEnd');
+    const viewLibrary = document.getElementById('viewLibrary');
+    const viewBook = document.getElementById('viewBook');
+    const navLibrary = document.getElementById('navLibrary');
+    const navBook = document.getElementById('navBook');
+    const booksGrid = document.getElementById('booksGrid');
+    const bookSearchBox = document.getElementById('bookSearchBox');
+    const bookCountBadge = document.getElementById('bookCountBadge');
+    const continueBanner = document.getElementById('continueBanner');
+    const continueThumb = document.getElementById('continueThumb');
+    const continueTitle = document.getElementById('continueTitle');
+    const continueSub = document.getElementById('continueSub');
+    const heroCover = document.getElementById('heroCover');
+    const heroGenre = document.getElementById('heroGenre');
+    const heroTitle = document.getElementById('heroTitle');
+    const heroAuthor = document.getElementById('heroAuthor');
+    const heroDesc = document.getElementById('heroDesc');
 
     playBtn.innerHTML = ICON_PLAY;
+    miniPlayBtn.innerHTML = ICON_PLAY;
+
+    let books = [];
+    let currentBook = {
+      id: 'bach-y-thien-tu',
+      title: 'Bạch Y Thiên Tử',
+      author: 'Đông Hữu Phù Tô',
+      genre: 'Lịch sử giá không • Tranh bá',
+      description: 'Lục Trầm xuyên không về thời loạn thế, khởi nghiệp từ bàn tay trắng ở Kinh Tương, chế tạo hỏa khí và tranh bá thiên hạ.',
+      accent: '#22c55e',
+      chaptersUrl: 'chapters.json'
+    };
+    let bookChapterCounts = {};
 
     let chapters = [];
     let currentIdx = -1;
@@ -1178,10 +1515,30 @@
     let isRecovering = false;
     let recoverAttempts = 0;
     let stallCheckTimer = null;
-    let filterMode = 'all'; // 'all' | 'unheard' | 'done'
+    let filterMode = 'all';
+    let sortDesc = false;
+    let activeGroupIdx = -1; // -1 = all
     let lastProgressSaveAt = 0;
 
-    // Lưu tiến độ riêng từng chương: { [chapterId]: { time, duration, completed, updatedAt } }
+    // Sleep timer: 0 (off), 15, 30, 60 (min), -1 (end of chapter)
+    const sleepModes = [0, 15, 30, 60, -1];
+    let sleepModeIdx = 0;
+    let sleepDeadline = null;
+    let sleepInterval = null;
+
+    const speedList = [1.0, 1.25, 1.5, 1.75, 2.0];
+    let speedIndex = parseInt(localStorage.getItem('novel_speed_idx') || '0', 10) % speedList.length;
+    if (isNaN(speedIndex) || speedIndex < 0) speedIndex = 0;
+    speedTag.innerText = `${speedList[speedIndex]}x`;
+
+    const isLocalServer = window.location.protocol.startsWith('http') &&
+                          (window.location.port === "8080" || window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+
+    if (!isLocalServer && syncPanel) {
+      syncPanel.style.display = 'none';
+    }
+
+    // Progress map (tương thích hoàn toàn tiến độ cũ của Bạch Y Thiên Tử)
     let progressMap = {};
     try {
       progressMap = JSON.parse(localStorage.getItem('novel_progress_map') || '{}') || {};
@@ -1190,16 +1547,18 @@
     }
 
     function saveProgressMap() {
-      try {
-        localStorage.setItem('novel_progress_map', JSON.stringify(progressMap));
-      } catch (e) {}
+      try { localStorage.setItem('novel_progress_map', JSON.stringify(progressMap)); } catch (e) {}
     }
 
-    function getBookLastKeys() {
-      const isDefault = !currentBook || !currentBook.id || currentBook.id === 'bach-y-thien-tu';
+    function getBookInitials(title) {
+      return (title || 'AN').split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase();
+    }
+
+    function getBookLastKeys(bookObj = currentBook) {
+      const isDefault = !bookObj || !bookObj.id || bookObj.id === 'bach-y-thien-tu';
       return {
-        idKey: isDefault ? 'novel_last_id' : `novel_last_id_${currentBook.id}`,
-        secKey: isDefault ? 'novel_last_sec' : `novel_last_sec_${currentBook.id}`
+        idKey: isDefault ? 'novel_last_id' : `novel_last_id_${bookObj.id}`,
+        secKey: isDefault ? 'novel_last_sec' : `novel_last_sec_${bookObj.id}`
       };
     }
 
@@ -1207,17 +1566,18 @@
       const { idKey, secKey } = getBookLastKeys();
       if (chapId !== undefined && chapId !== null) localStorage.setItem(idKey, String(chapId));
       if (typeof sec === 'number' && isFinite(sec)) localStorage.setItem(secKey, String(sec));
+      if (currentBook && currentBook.id) localStorage.setItem('novel_last_book_id', currentBook.id);
     }
 
-    function getProgressKey(chapId) {
-      if (currentBook && currentBook.id && currentBook.id !== 'bach-y-thien-tu') {
-        return `${currentBook.id}:${chapId}`;
+    function getProgressKey(chapId, bookObj = currentBook) {
+      if (bookObj && bookObj.id && bookObj.id !== 'bach-y-thien-tu') {
+        return `${bookObj.id}:${chapId}`;
       }
       return String(chapId);
     }
 
-    function getChapterProgress(chapId) {
-      return progressMap[getProgressKey(chapId)] || { time: 0, duration: 0, completed: false };
+    function getChapterProgress(chapId, bookObj = currentBook) {
+      return progressMap[getProgressKey(chapId, bookObj)] || { time: 0, duration: 0, completed: false };
     }
 
     function updateChapterProgress(chapId, time, duration, markCompleted = false) {
@@ -1260,72 +1620,6 @@
       }
     }
 
-    function setFilterMode(mode) {
-      filterMode = mode;
-      document.querySelectorAll('.filter-tab').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.filter === mode);
-      });
-      filterChapters();
-    }
-
-    function buildChapterSubText(chap, prog) {
-      if (prog.completed) return '✓ Đã nghe xong';
-      if (prog.time > 5) {
-        return prog.duration > 0
-          ? `Đang nghe dở • ${formatTime(prog.time)} / ${formatTime(prog.duration)}`
-          : `Đang nghe dở • ${formatTime(prog.time)}`;
-      }
-      return chap.filename || 'Cloud Audio (R2)';
-    }
-
-    function calcProgressPercent(prog) {
-      if (prog.completed) return 100;
-      if (prog.duration > 0 && prog.time > 0) {
-        return Math.min(100, Math.max(0, (prog.time / prog.duration) * 100));
-      }
-      return 0;
-    }
-
-    function refreshChapterItemUI(chapId) {
-      const idx = chapters.findIndex(c => String(c.id) === String(chapId));
-      if (idx === -1) return;
-      const li = document.getElementById(`item-${idx}`);
-      if (!li) return;
-      const chap = chapters[idx];
-      const prog = getChapterProgress(chap.id);
-      li.classList.toggle('completed', !!prog.completed);
-
-      const subEl = li.querySelector('.chap-sub');
-      if (subEl) subEl.textContent = buildChapterSubText(chap, prog);
-
-      const fillEl = li.querySelector('.chap-progress-fill');
-      if (fillEl) fillEl.style.width = `${calcProgressPercent(prog)}%`;
-
-      const doneBtn = li.querySelector('.done-toggle');
-      if (doneBtn) {
-        doneBtn.title = prog.completed ? 'Bỏ đánh dấu đã nghe xong' : 'Đánh dấu đã nghe xong';
-        doneBtn.setAttribute('aria-label', doneBtn.title);
-      }
-    }
-
-    // Sleep timer state: 0 (off), 15, 30, 60 (minutes), -1 (end of chapter)
-    const sleepModes = [0, 15, 30, 60, -1];
-    let sleepModeIdx = 0;
-    let sleepDeadline = null;
-    let sleepInterval = null;
-
-    const speedList = [1.0, 1.25, 1.5, 1.75, 2.0];
-    let speedIndex = parseInt(localStorage.getItem('novel_speed_idx') || '0', 10) % speedList.length;
-    if (isNaN(speedIndex) || speedIndex < 0) speedIndex = 0;
-    speedTag.innerText = `${speedList[speedIndex]}x`;
-
-    const isLocalServer = window.location.protocol.startsWith('http') &&
-                          (window.location.port === "8080" || window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
-
-    if (!isLocalServer && syncPanel) {
-      syncPanel.style.display = 'none';
-    }
-
     function formatTime(secs) {
       if (typeof secs !== 'number' || !isFinite(secs) || secs < 0) return "0:00";
       const total = Math.floor(secs);
@@ -1342,16 +1636,42 @@
       const clamped = Math.max(0, Math.min(100, percent || 0));
       seekSlider.value = clamped;
       seekSlider.style.setProperty('--progress', clamped + '%');
+      miniProgressFill.style.width = clamped + '%';
     }
 
     function setPlayingUI(playing) {
-      playBtn.innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
+      const icon = playing ? ICON_PAUSE : ICON_PLAY;
+      playBtn.innerHTML = icon;
+      miniPlayBtn.innerHTML = icon;
       playerPanel.classList.toggle('is-playing', playing);
       document.querySelectorAll('.chapter-item').forEach(el => el.classList.remove('is-playing'));
       if (playing && currentIdx >= 0) {
         const activeItem = document.getElementById(`item-${currentIdx}`);
         if (activeItem) activeItem.classList.add('is-playing');
       }
+    }
+
+    function openMobilePlayer() {
+      playerSheet.classList.add('expanded');
+      document.body.classList.add('player-expanded');
+    }
+
+    function closeMobilePlayer() {
+      playerSheet.classList.remove('expanded');
+      document.body.classList.remove('player-expanded');
+    }
+
+    function switchView(viewName) {
+      const isLib = viewName === 'library';
+      viewLibrary.classList.toggle('active', isLib);
+      viewBook.classList.toggle('active', !isLib);
+      navLibrary.classList.toggle('active', isLib);
+      navBook.classList.toggle('active', !isLib);
+      if (isLib) {
+        updateContinueBanner();
+        renderBooksGrid();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function scrollToActive() {
@@ -1362,11 +1682,9 @@
       }
     }
 
+    /* SLEEP TIMER */
     function clearSleepTimer() {
-      if (sleepInterval) {
-        clearInterval(sleepInterval);
-        sleepInterval = null;
-      }
+      if (sleepInterval) { clearInterval(sleepInterval); sleepInterval = null; }
       sleepDeadline = null;
     }
 
@@ -1374,7 +1692,6 @@
       sleepModeIdx = (sleepModeIdx + 1) % sleepModes.length;
       const mode = sleepModes[sleepModeIdx];
       clearSleepTimer();
-
       if (mode === 0) {
         sleepTag.innerText = 'Tắt';
         sleepBtn.classList.remove('active');
@@ -1384,7 +1701,7 @@
       } else {
         sleepDeadline = Date.now() + mode * 60 * 1000;
         sleepBtn.classList.add('active');
-        const updateCountdown = () => {
+        const tick = () => {
           const leftMs = sleepDeadline - Date.now();
           if (leftMs <= 0) {
             clearSleepTimer();
@@ -1394,54 +1711,22 @@
             audioEl.pause();
             return;
           }
-          const mins = Math.ceil(leftMs / 60000);
-          sleepTag.innerText = `${mins}p`;
+          sleepTag.innerText = `${Math.ceil(leftMs / 60000)}p`;
         };
-        updateCountdown();
-        sleepInterval = setInterval(updateCountdown, 15000);
+        tick();
+        sleepInterval = setInterval(tick, 15000);
       }
     }
 
-    let mediaArtworkDataUrl = '';
-    (function buildMediaArtwork() {
-      try {
-        const c = document.createElement('canvas');
-        c.width = 512; c.height = 512;
-        const ctx = c.getContext('2d');
-        const g = ctx.createLinearGradient(0, 0, 512, 512);
-        g.addColorStop(0, '#0f172a');
-        g.addColorStop(0.55, '#0b2b20');
-        g.addColorStop(1, '#10b981');
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, 512, 512);
-        ctx.beginPath();
-        ctx.arc(256, 256, 148, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(34, 197, 94, 0.16)';
-        ctx.fill();
-        ctx.lineWidth = 8;
-        ctx.strokeStyle = '#22c55e';
-        ctx.stroke();
-        ctx.fillStyle = '#f8fafc';
-        ctx.font = 'bold 130px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('♪', 256, 264);
-        mediaArtworkDataUrl = c.toDataURL('image/png');
-      } catch (e) {}
-    })();
-
+    /* MEDIA SESSION & AUDIO FOCUS RECOVERY */
     function updateMediaSessionMetadata(chap) {
       if (!('mediaSession' in navigator) || !chap) return;
       try {
-        const meta = {
+        navigator.mediaSession.metadata = new MediaMetadata({
           title: chap.title,
-          artist: 'Audio Novel',
-          album: 'Audiobook Novel'
-        };
-        if (mediaArtworkDataUrl) {
-          meta.artwork = [{ src: mediaArtworkDataUrl, sizes: '512x512', type: 'image/png' }];
-        }
-        navigator.mediaSession.metadata = new MediaMetadata(meta);
+          artist: (currentBook && currentBook.author) || 'Audio Novel',
+          album: (currentBook && currentBook.title) || 'Audiobook Novel'
+        });
       } catch (e) {}
     }
 
@@ -1466,16 +1751,16 @@
         ['pause', () => audioEl.pause()],
         ['previoustrack', () => prevChapter()],
         ['nexttrack', () => nextChapter()],
-        ['seekbackward', (details) => seekRelative(-(details && details.seekOffset ? details.seekOffset : 15))],
-        ['seekforward', (details) => seekRelative(details && details.seekOffset ? details.seekOffset : 15)],
-        ['seekto', (details) => {
-          if (details && typeof details.seekTime === 'number' && isFinite(details.seekTime)) {
+        ['seekbackward', (d) => seekRelative(-(d && d.seekOffset ? d.seekOffset : 15))],
+        ['seekforward', (d) => seekRelative(d && d.seekOffset ? d.seekOffset : 15)],
+        ['seekto', (d) => {
+          if (d && typeof d.seekTime === 'number' && isFinite(d.seekTime)) {
             if (audioEl.duration) {
-              audioEl.currentTime = Math.max(0, Math.min(audioEl.duration, details.seekTime));
+              audioEl.currentTime = Math.max(0, Math.min(audioEl.duration, d.seekTime));
               lastKnownTime = audioEl.currentTime;
               updateMediaSessionState();
             } else {
-              pendingSeekTime = details.seekTime;
+              pendingSeekTime = d.seekTime;
             }
           }
         }]
@@ -1485,27 +1770,21 @@
       }
     }
 
-    function applyPlaybackRate() {
-      audioEl.playbackRate = speedList[speedIndex];
-    }
-
-    function clearStallCheck() {
-      if (stallCheckTimer) {
-        clearTimeout(stallCheckTimer);
-        stallCheckTimer = null;
-      }
-    }
+    function applyPlaybackRate() { audioEl.playbackRate = speedList[speedIndex]; }
+    function clearStallCheck() { if (stallCheckTimer) { clearTimeout(stallCheckTimer); stallCheckTimer = null; } }
 
     function recoverAndPlay(resumeTime) {
       if (currentIdx < 0 || currentIdx >= chapters.length || isRecovering) return;
       const chap = chapters[currentIdx];
       isRecovering = true;
+      const { secKey } = getBookLastKeys();
       const targetTime = (typeof resumeTime === 'number' && isFinite(resumeTime) && resumeTime > 0)
         ? resumeTime
-        : (lastKnownTime || parseFloat(localStorage.getItem('novel_last_sec') || '0') || 0);
+        : (lastKnownTime || parseFloat(localStorage.getItem(secKey) || '0') || 0);
 
       pendingSeekTime = targetTime;
       trackSub.innerText = "Đang khôi phục âm thanh...";
+      miniSub.innerText = "Đang khôi phục âm thanh...";
 
       audioEl.pause();
       audioEl.src = chap.url;
@@ -1514,16 +1793,16 @@
 
       const tryStart = () => {
         if (pendingSeekTime !== null && audioEl.duration && isFinite(audioEl.duration)) {
-          try {
-            audioEl.currentTime = Math.min(pendingSeekTime, Math.max(0, audioEl.duration - 1));
-          } catch (e) {}
+          try { audioEl.currentTime = Math.min(pendingSeekTime, Math.max(0, audioEl.duration - 1)); } catch (e) {}
           pendingSeekTime = null;
         }
         applyPlaybackRate();
         audioEl.play().then(() => {
           isRecovering = false;
           recoverAttempts = 0;
-          trackSub.innerText = "Đang phát • " + (chap.filename || "Cloud Audio");
+          const label = "Đang phát • " + (chap.filename || "Cloud Audio");
+          trackSub.innerText = label;
+          miniSub.innerText = `${currentBook.title} • ${formatTime(audioEl.currentTime)}`;
           setPlayingUI(true);
           updateMediaSessionMetadata(chap);
           updateMediaSessionState();
@@ -1531,6 +1810,7 @@
           isRecovering = false;
           setPlayingUI(false);
           trackSub.innerText = "Bấm ▶ để tiếp tục phát";
+          miniSub.innerText = "Bấm ▶ để tiếp tục phát";
         });
       };
 
@@ -1566,7 +1846,6 @@
         updateMediaSessionMetadata(chap);
         updateMediaSessionState();
 
-        // Chỉ kiểm tra treo thực sự (không hủy nếu trình duyệt đang tải NETWORK_LOADING)
         clearStallCheck();
         const checkStart = audioEl.currentTime;
         stallCheckTimer = setTimeout(() => {
@@ -1579,7 +1858,6 @@
           }
         }, 8000);
       } catch (err) {
-        // Nếu mới đổi nguồn và trình duyệt báo AbortError vì đang nạp metadata -> chờ canplay rồi phát tiếp (không gọi pause/load làm mất Audio Focus)
         if (isFreshLoad && err && err.name === 'AbortError') {
           audioEl.addEventListener('canplay', () => {
             applyPlaybackRate();
@@ -1593,51 +1871,163 @@
         } else {
           setPlayingUI(false);
           trackSub.innerText = "Bấm ▶ để phát lại";
+          miniSub.innerText = "Bấm ▶ để phát lại";
         }
       }
     }
 
-    const booksStrip = document.getElementById('booksStrip');
-    let books = [];
-    let currentBook = {
-      id: 'bach-y-thien-tu',
-      title: 'Bạch Y Thiên Tử',
-      author: 'Đông Hữu Phù Tô',
-      genre: 'Lịch sử giá không • Tranh bá',
-      chaptersUrl: 'chapters.json'
-    };
+    /* LIBRARY RENDERING */
+    function countBookCompleted(bookObj) {
+      const prefix = bookObj.id === 'bach-y-thien-tu' ? '' : `${bookObj.id}:`;
+      let done = 0;
+      for (const [k, v] of Object.entries(progressMap)) {
+        if (!v || !v.completed) continue;
+        if (prefix === '') {
+          if (!k.includes(':')) done++;
+        } else if (k.startsWith(prefix)) {
+          done++;
+        }
+      }
+      return done;
+    }
 
-    function renderBooksStrip() {
-      if (!booksStrip) return;
-      booksStrip.innerHTML = '';
-      books.forEach((book) => {
-        const isAct = currentBook && book.id === currentBook.id;
-        const initials = (book.title || 'AN').split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase();
-        const card = document.createElement('div');
-        card.className = `book-card ${isAct ? 'active' : ''}`;
+    function updateContinueBanner() {
+      if (!books.length) return;
+      const lastBookId = localStorage.getItem('novel_last_book_id') || (currentBook && currentBook.id);
+      const bookObj = books.find(b => b.id === lastBookId) || currentBook;
+      if (!bookObj) return;
+      const { idKey, secKey } = getBookLastKeys(bookObj);
+      const lastChapId = localStorage.getItem(idKey);
+      if (!lastChapId) {
+        continueBanner.classList.remove('show');
+        return;
+      }
+      const prog = getChapterProgress(lastChapId, bookObj);
+      const sec = prog.time || parseFloat(localStorage.getItem(secKey) || '0') || 0;
+      continueThumb.textContent = getBookInitials(bookObj.title);
+      if (bookObj.accent) {
+        continueThumb.style.background = `linear-gradient(145deg, ${bookObj.accent}, #0f766e)`;
+      }
+      continueTitle.textContent = bookObj.title;
+      continueSub.textContent = `Chương ${lastChapId} • ${formatTime(sec)}${prog.duration > 0 ? ' / ' + formatTime(prog.duration) : ''}`;
+      continueBanner.classList.add('show');
+    }
+
+    async function resumeFromBanner() {
+      const lastBookId = localStorage.getItem('novel_last_book_id') || (currentBook && currentBook.id);
+      if (lastBookId && (!currentBook || currentBook.id !== lastBookId)) {
+        await openBook(lastBookId, true);
+      } else {
+        switchView('book');
+        playOrResumeBook();
+      }
+    }
+
+    function renderBooksGrid() {
+      const q = (bookSearchBox.value || '').trim().toLowerCase();
+      const filtered = books.filter(b =>
+        (b.title || '').toLowerCase().includes(q) ||
+        (b.author || '').toLowerCase().includes(q) ||
+        (b.genre || '').toLowerCase().includes(q)
+      );
+      bookCountBadge.textContent = `${books.length} bộ truyện`;
+      booksGrid.innerHTML = '';
+
+      if (!filtered.length) {
+        booksGrid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:40px 16px;">Không tìm thấy bộ truyện nào</div>';
+        return;
+      }
+
+      filtered.forEach((book) => {
+        const isActive = currentBook && book.id === currentBook.id;
+        const doneCount = countBookCompleted(book);
+        const totalCount = bookChapterCounts[book.id] || (isActive ? chapters.length : 0);
+        const pct = totalCount > 0 ? Math.min(100, Math.round((doneCount / totalCount) * 100)) : 0;
+        const initials = getBookInitials(book.title);
+        const bgGrad = book.accent
+          ? `linear-gradient(155deg, ${book.accent} 0%, #0f766e 52%, #0b1220 100%)`
+          : 'linear-gradient(155deg, #16a34a 0%, #0f766e 52%, #0b1220 100%)';
+
+        const card = document.createElement('article');
+        card.className = `book-tile ${isActive ? 'active' : ''}`;
         card.innerHTML = `
-          <div class="book-cover" style="${book.accent ? `background:linear-gradient(145deg, ${book.accent}, #0f766e)` : ''}">${initials}</div>
-          <div class="book-meta">
-            <div class="book-title">${book.title}</div>
-            <div class="book-author">${book.author || 'Truyện nói'}</div>
-            <div class="book-genre">${book.genre || 'Audiobook'}</div>
+          <div class="book-poster" style="background:${bgGrad}">
+            ${book.cover ? `<img src="${book.cover}" alt="${book.title}" loading="lazy">` : ''}
+            <div class="poster-top">
+              <span class="poster-badge">${book.genre || 'Truyện nói'}</span>
+            </div>
+            ${book.cover ? '' : `<div class="poster-monogram">${initials}</div>`}
+            <div class="poster-bottom">
+              <div class="poster-title">${book.title}</div>
+              <div class="poster-author">${book.author || 'Tác giả'}</div>
+            </div>
+          </div>
+          <div class="tile-footer">
+            <div class="tile-stats">
+              <span>${totalCount > 0 ? totalCount + ' chương' : 'Mở để xem'}</span>
+              <strong>${doneCount > 0 ? doneCount + ' đã xong' : (isActive ? 'Đang mở' : 'Nghe ngay')}</strong>
+            </div>
+            <div class="chap-progress-track">
+              <div class="chap-progress-fill" style="width:${pct}%"></div>
+            </div>
           </div>
         `;
-        card.onclick = () => selectBook(book.id);
-        booksStrip.appendChild(card);
+        card.onclick = () => openBook(book.id, false);
+        booksGrid.appendChild(card);
       });
     }
 
-    async function selectBook(bookId) {
+    function updateBookHero() {
+      if (!currentBook) return;
+      heroTitle.textContent = currentBook.title || 'Audio Novel';
+      heroAuthor.textContent = currentBook.author || '';
+      heroGenre.textContent = currentBook.genre || 'Audiobook';
+      heroDesc.textContent = currentBook.description || '';
+      trackBook.textContent = currentBook.title || 'Audio Novel';
+
+      if (currentBook.cover) {
+        heroCover.innerHTML = `<img src="${currentBook.cover}" alt="${currentBook.title}">`;
+      } else {
+        heroCover.textContent = getBookInitials(currentBook.title);
+        if (currentBook.accent) {
+          heroCover.style.background = `linear-gradient(155deg, ${currentBook.accent} 0%, #0f766e 55%, #0b1220 100%)`;
+        }
+      }
+    }
+
+    async function openBook(bookId, autoPlayResume = false) {
       const target = books.find(b => b.id === bookId);
       if (!target) return;
-      flushCurrentProgress();
-      if (!audioEl.paused) audioEl.pause();
-      currentBook = target;
-      currentIdx = -1;
-      localStorage.setItem('novel_last_book_id', currentBook.id);
-      renderBooksStrip();
-      await loadChapters();
+      const isSameBook = currentBook && currentBook.id === target.id && chapters.length > 0;
+      if (!isSameBook) {
+        flushCurrentProgress();
+        currentBook = target;
+        currentIdx = -1;
+        activeGroupIdx = -1;
+        localStorage.setItem('novel_last_book_id', currentBook.id);
+        updateBookHero();
+        switchView('book');
+        await loadChapters(autoPlayResume);
+      } else {
+        updateBookHero();
+        switchView('book');
+        if (autoPlayResume) playOrResumeBook();
+      }
+    }
+
+    function playOrResumeBook() {
+      if (!chapters.length) return;
+      if (currentIdx >= 0) {
+        if (audioEl.paused) safePlay();
+        return;
+      }
+      const { idKey, secKey } = getBookLastKeys();
+      const savedId = localStorage.getItem(idKey);
+      const found = chapters.findIndex(c => String(c.id) === String(savedId));
+      const idx = found !== -1 ? found : 0;
+      const prog = getChapterProgress(chapters[idx].id);
+      const startAt = prog.completed ? 0 : (prog.time > 0 ? prog.time : parseFloat(localStorage.getItem(secKey) || '0') || 0);
+      playTrack(idx, startAt, true);
     }
 
     async function loadBooks() {
@@ -1645,22 +2035,97 @@
         const res = await fetch('books.json?t=' + Date.now());
         if (res.ok) {
           const data = await res.json();
-          if (Array.isArray(data) && data.length > 0) {
-            books = data;
-          }
+          if (Array.isArray(data) && data.length > 0) books = data;
         }
       } catch (e) {}
 
-      if (books.length === 0) {
-        books = [currentBook];
-      }
+      if (books.length === 0) books = [currentBook];
       const savedBookId = localStorage.getItem('novel_last_book_id');
       currentBook = books.find(b => b.id === savedBookId) || books[0];
-      renderBooksStrip();
-      await loadChapters();
+      updateBookHero();
+      renderBooksGrid();
+      await loadChapters(false);
+      updateContinueBanner();
     }
 
-    async function loadChapters() {
+    /* CHAPTERS, GROUPING & FILTERING */
+    function buildChapterGroups() {
+      const GROUP_SIZE = 50;
+      if (chapters.length <= GROUP_SIZE) {
+        groupChips.classList.add('hidden');
+        groupChips.innerHTML = '';
+        activeGroupIdx = -1;
+        return;
+      }
+      groupChips.classList.remove('hidden');
+      groupChips.innerHTML = '';
+
+      const allBtn = document.createElement('button');
+      allBtn.className = `group-chip ${activeGroupIdx === -1 ? 'active' : ''}`;
+      allBtn.textContent = `Tất cả (${chapters.length})`;
+      allBtn.onclick = () => { activeGroupIdx = -1; buildChapterGroups(); filterChapters(); };
+      groupChips.appendChild(allBtn);
+
+      const numGroups = Math.ceil(chapters.length / GROUP_SIZE);
+      for (let g = 0; g < numGroups; g++) {
+        const slice = chapters.slice(g * GROUP_SIZE, (g + 1) * GROUP_SIZE);
+        const firstId = slice[0].id;
+        const lastId = slice[slice.length - 1].id;
+        const btn = document.createElement('button');
+        btn.className = `group-chip ${activeGroupIdx === g ? 'active' : ''}`;
+        btn.textContent = `${firstId}–${lastId}`;
+        btn.onclick = () => { activeGroupIdx = g; buildChapterGroups(); filterChapters(); };
+        groupChips.appendChild(btn);
+      }
+    }
+
+    function toggleSortOrder() {
+      sortDesc = !sortDesc;
+      sortLabel.textContent = sortDesc ? 'Mới → Cũ' : 'Cũ → Mới';
+      filterChapters();
+    }
+
+    function setFilterMode(mode) {
+      filterMode = mode;
+      document.querySelectorAll('.filter-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === mode);
+      });
+      filterChapters();
+    }
+
+    function buildChapterSubText(chap, prog) {
+      if (prog.completed) return '✓ Đã nghe xong';
+      if (prog.time > 5) {
+        return prog.duration > 0
+          ? `Đang nghe dở • ${formatTime(prog.time)} / ${formatTime(prog.duration)}`
+          : `Đang nghe dở • ${formatTime(prog.time)}`;
+      }
+      return chap.filename || 'Cloud Audio (R2)';
+    }
+
+    function calcProgressPercent(prog) {
+      if (prog.completed) return 100;
+      if (prog.duration > 0 && prog.time > 0) return Math.min(100, Math.max(0, (prog.time / prog.duration) * 100));
+      return 0;
+    }
+
+    function refreshChapterItemUI(chapId) {
+      const idx = chapters.findIndex(c => String(c.id) === String(chapId));
+      if (idx === -1) return;
+      const li = document.getElementById(`item-${idx}`);
+      if (!li) return;
+      const chap = chapters[idx];
+      const prog = getChapterProgress(chap.id);
+      li.classList.toggle('completed', !!prog.completed);
+
+      const subEl = li.querySelector('.chap-sub');
+      if (subEl) subEl.textContent = buildChapterSubText(chap, prog);
+
+      const fillEl = li.querySelector('.chap-progress-fill');
+      if (fillEl) fillEl.style.width = `${calcProgressPercent(prog)}%`;
+    }
+
+    async function loadChapters(autoPlayResume = false) {
       try {
         syncMsg.innerText = "Đang tải danh sách chương...";
         const chapFile = (currentBook && currentBook.chaptersUrl) ? currentBook.chaptersUrl : 'chapters.json';
@@ -1670,24 +2135,47 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
         chapters = await res.json();
+        if (currentBook && currentBook.id) bookChapterCounts[currentBook.id] = chapters.length;
         fileCount.innerText = `${chapters.length} MP3`;
-        renderList(chapters);
+        buildChapterGroups();
+        filterChapters();
 
-        syncMsg.innerText = `${currentBook ? currentBook.title + ' • ' : ''}Đã nạp ${chapters.length} chương MP3`;
+        syncMsg.innerText = `${currentBook ? currentBook.title + ' • ' : ''}Đã nạp ${chapters.length} chương`;
 
-        const lastIdKey = (currentBook && currentBook.id !== 'bach-y-thien-tu') ? `novel_last_id_${currentBook.id}` : 'novel_last_id';
-        const lastSecKey = (currentBook && currentBook.id !== 'bach-y-thien-tu') ? `novel_last_sec_${currentBook.id}` : 'novel_last_sec';
-        const savedId = localStorage.getItem(lastIdKey);
-        const savedTime = localStorage.getItem(lastSecKey);
-        const found = chapters.findIndex(c => c.id == savedId);
+        const { idKey, secKey } = getBookLastKeys();
+        const savedId = localStorage.getItem(idKey);
+        const savedTime = localStorage.getItem(secKey);
+        const found = chapters.findIndex(c => String(c.id) === String(savedId));
         if (found !== -1) {
           const prog = getChapterProgress(chapters[found].id);
-          const resumeSec = prog.completed ? 0 : (prog.time > 0 ? prog.time : parseFloat(savedTime || 0));
-          playTrack(found, resumeSec, false);
+          const resumeSec = prog.completed ? 0 : (prog.time > 0 ? prog.time : parseFloat(savedTime || '0'));
+          playTrack(found, resumeSec, autoPlayResume);
+        } else if (autoPlayResume && chapters.length > 0) {
+          playTrack(0, 0, true);
         }
       } catch (e) {
         syncMsg.innerText = "Lỗi nạp danh sách: " + e.message;
       }
+    }
+
+    function filterChapters() {
+      const q = (searchBox.value || '').trim().toLowerCase();
+      let baseList = chapters;
+      if (!q && activeGroupIdx >= 0 && chapters.length > 50) {
+        baseList = chapters.slice(activeGroupIdx * 50, (activeGroupIdx + 1) * 50);
+      }
+
+      let filtered = baseList.filter(c => {
+        const matchText = c.title.toLowerCase().includes(q) || String(c.id).includes(q);
+        if (!matchText) return false;
+        const prog = getChapterProgress(c.id);
+        if (filterMode === 'done') return !!prog.completed;
+        if (filterMode === 'unheard') return !prog.completed;
+        return true;
+      });
+
+      if (sortDesc) filtered = [...filtered].reverse();
+      renderList(filtered);
     }
 
     function renderList(list) {
@@ -1696,8 +2184,6 @@
         chapterList.innerHTML = '<li style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:36px 16px;">Không tìm thấy chương phù hợp</li>';
         return;
       }
-
-      const ICON_CHECK = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
 
       list.forEach((chap) => {
         const actualIdx = chapters.findIndex(c => c.id === chap.id);
@@ -1736,19 +2222,6 @@
       });
     }
 
-    function filterChapters() {
-      const q = searchBox.value.trim().toLowerCase();
-      const filtered = chapters.filter(c => {
-        const matchText = c.title.toLowerCase().includes(q) || String(c.id).includes(q);
-        if (!matchText) return false;
-        const prog = getChapterProgress(c.id);
-        if (filterMode === 'done') return !!prog.completed;
-        if (filterMode === 'unheard') return !prog.completed;
-        return true;
-      });
-      renderList(filtered);
-    }
-
     function playTrack(idx, startTime = 0, autoPlay = true) {
       if (idx < 0 || idx >= chapters.length) return;
       clearStallCheck();
@@ -1769,19 +2242,21 @@
         if (tag) tag.textContent = 'Đang chọn';
       }
 
+      trackBook.innerText = (currentBook && currentBook.title) || 'Audio Novel';
       trackName.innerText = chap.title;
-      trackSub.innerText = (autoPlay ? "Đang phát • " : "Đã dừng • ") + (chap.filename || "Cloud Audio");
+      miniTitle.innerText = chap.title;
+      const statusText = (autoPlay ? "Đang phát • " : "Đã dừng • ") + (chap.filename || "Cloud Audio");
+      trackSub.innerText = statusText;
+      miniSub.innerText = `${trackBook.innerText} • ${formatTime(startTime > 0 ? startTime : 0)}`;
 
       lastKnownTime = startTime > 0 ? startTime : 0;
       pendingSeekTime = startTime > 0 ? startTime : null;
 
-      // Reset đồng hồ hiển thị ngay khi chuyển chương
       const savedProg = getChapterProgress(chap.id);
       curTime.innerText = formatTime(lastKnownTime);
       durTime.innerText = savedProg.duration > 0 ? formatTime(savedProg.duration) : "0:00";
       setSliderProgress(savedProg.duration > 0 ? (lastKnownTime / savedProg.duration) * 100 : 0);
 
-      // Gán src trực tiếp (không gọi load() thủ công để tránh ngắt Audio Session khi tự next bài trong nền)
       audioEl.src = chap.url;
       applyPlaybackRate();
 
@@ -1801,7 +2276,7 @@
 
     function togglePlay() {
       if (!audioEl.src || currentIdx < 0) {
-        if (chapters.length > 0) playTrack(0);
+        if (chapters.length > 0) playOrResumeBook();
         return;
       }
       recoverAttempts = 0;
@@ -1843,6 +2318,7 @@
       }
       if (currentIdx >= 0 && chapters[currentIdx] && !isRecovering) {
         trackSub.innerText = "Tạm dừng • " + (chapters[currentIdx].filename || "Cloud Audio");
+        miniSub.innerText = `Tạm dừng • ${formatTime(audioEl.currentTime)}`;
       }
       updateMediaSessionState();
     };
@@ -1850,12 +2326,14 @@
     audioEl.ontimeupdate = () => {
       const hasDur = audioEl.duration && isFinite(audioEl.duration) && audioEl.duration > 0;
       if (!isSeeking) {
-        curTime.innerText = formatTime(audioEl.currentTime);
+        const curStr = formatTime(audioEl.currentTime);
+        curTime.innerText = curStr;
         if (hasDur) {
-          durTime.innerText = formatTime(audioEl.duration);
+          const durStr = formatTime(audioEl.duration);
+          durTime.innerText = durStr;
           setSliderProgress((audioEl.currentTime / audioEl.duration) * 100);
+          miniSub.innerText = `${(currentBook && currentBook.title) || 'Audio'} • ${curStr} / ${durStr}`;
         }
-        // Đồng bộ chữ thời gian + thanh progress trên card đang phát theo từng giây (khớp 100% với player)
         if (currentIdx >= 0 && chapters[currentIdx] && pendingSeekTime === null) {
           const chap = chapters[currentIdx];
           const li = document.getElementById(`item-${currentIdx}`);
@@ -1939,6 +2417,7 @@
         sleepBtn.classList.remove('active');
         setPlayingUI(false);
         trackSub.innerText = "Đã dừng theo hẹn giờ hết chương";
+        miniSub.innerText = "Đã dừng theo hẹn giờ hết chương";
         return;
       }
       nextChapter();
@@ -1964,24 +2443,15 @@
       }
     });
 
-    // Phím tắt cho PC (bỏ qua khi đang gõ trong ô input)
     document.addEventListener('keydown', (e) => {
       const tag = (e.target && e.target.tagName) || '';
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-      if (e.code === 'Space') {
-        e.preventDefault();
-        togglePlay();
-      } else if (e.code === 'ArrowLeft') {
-        e.preventDefault();
-        seekRelative(-15);
-      } else if (e.code === 'ArrowRight') {
-        e.preventDefault();
-        seekRelative(15);
-      } else if (e.key === 'n' || e.key === 'N') {
-        nextChapter();
-      } else if (e.key === 'p' || e.key === 'P') {
-        prevChapter();
-      }
+      if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+      else if (e.code === 'ArrowLeft') { e.preventDefault(); seekRelative(-15); }
+      else if (e.code === 'ArrowRight') { e.preventDefault(); seekRelative(15); }
+      else if (e.key === 'n' || e.key === 'N') { nextChapter(); }
+      else if (e.key === 'p' || e.key === 'P') { prevChapter(); }
+      else if (e.key === 'Escape') { closeMobilePlayer(); }
     });
 
     function onSeekInput() {
@@ -2009,7 +2479,7 @@
     seekSlider.addEventListener('touchend', () => { isSeeking = false; });
 
     function seekRelative(secs) {
-      if (audioEl.duration) {
+      if (audioEl.duration && isFinite(audioEl.duration)) {
         audioEl.currentTime = Math.max(0, Math.min(audioEl.duration, audioEl.currentTime + secs));
         lastKnownTime = audioEl.currentTime;
         setSliderProgress((audioEl.currentTime / audioEl.duration) * 100);
@@ -2018,13 +2488,8 @@
       }
     }
 
-    function prevChapter() {
-      if (currentIdx > 0) playTrack(currentIdx - 1);
-    }
-
-    function nextChapter() {
-      if (currentIdx + 1 < chapters.length) playTrack(currentIdx + 1);
-    }
+    function prevChapter() { if (currentIdx > 0) playTrack(currentIdx - 1); }
+    function nextChapter() { if (currentIdx + 1 < chapters.length) playTrack(currentIdx + 1); }
 
     function changeSpeed() {
       speedIndex = (speedIndex + 1) % speedList.length;
@@ -2037,14 +2502,12 @@
     setupMediaSessionHandlers();
 
     async function startSyncAndPruneR2() {
-      const start = parseInt(chapStart.value.trim());
-      const end = parseInt(chapEnd.value.trim());
-
+      const start = parseInt(chapStart.value.trim(), 10);
+      const end = parseInt(chapEnd.value.trim(), 10);
       if (isNaN(start) || isNaN(end) || start > end) {
         alert("Vui lòng nhập dải chương hợp lệ (Chương bắt đầu <= Chương kết thúc)!");
         return;
       }
-
       const confirmMsg = `XÁC NHẬN ĐỒNG BỘ R2:\n- Đồng bộ chương từ ${start} đến ${end} lên Cloudflare R2.\n- File ở Local (máy tính) ĐƯỢC GIỮ NGUYÊN HOÀN TOÀN.\n- Chỉ các file MP3 ngoài dải ${start} - ${end} trên Cloudflare R2 sẽ bị XÓA.\n\nTiếp tục thực hiện?`;
       if (!confirm(confirmMsg)) return;
 
@@ -2070,7 +2533,6 @@
         const res = await fetch('/api/sync_status?t=' + Date.now());
         const data = await res.json();
         syncMsg.innerText = data.message;
-
         if (data.running) {
           btnSync.disabled = true;
           btnRefresh.disabled = true;
