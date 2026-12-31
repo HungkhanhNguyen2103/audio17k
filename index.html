@@ -1732,6 +1732,24 @@
       document.body.classList.remove('player-expanded');
     }
 
+    async function refreshBooksList() {
+      try {
+        const res = await fetch('books.json?t=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) {
+            books = data;
+            if (currentBook) {
+              const updated = books.find(b => b.id === currentBook.id);
+              if (updated) currentBook = updated;
+            }
+            updateContinueBanner();
+            renderBooksGrid();
+          }
+        }
+      } catch (e) {}
+    }
+
     function switchView(viewName) {
       const isLib = viewName === 'library';
       viewLibrary.classList.toggle('active', isLib);
@@ -1741,6 +1759,7 @@
       if (isLib) {
         updateContinueBanner();
         renderBooksGrid();
+        refreshBooksList();
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
