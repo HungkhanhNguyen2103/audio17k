@@ -10,6 +10,16 @@
     "chaptersUrl": "chapters.json"
   },
   {
+    "id": "dai-nguy-phong-hoa",
+    "title": "Đại Ngụy Phong Hoa",
+    "author": "Đông Hữu Phù Tô",
+    "genre": "Lịch sử giá không • Quyền mưu",
+    "description": "Cố Hoài xuyên không về triều Đại Ngụy với hai bàn tay trắng và một tờ hôn ước, từ Giang Nam yên vũ từng bước khuấy đảo triều cục và tranh bá thiên hạ.",
+    "accent": "#f59e0b",
+    "cover": "covers/dai-nguy-phong-hoa.jpg",
+    "chaptersUrl": "chapters_dai_nguy_phong_hoa.json"
+  },
+  {
     "id": "tieu-phu-tuc-an",
     "title": "Tiểu Phú Tức An? Không, Bản Công Tử Ý Tại Thiên Hạ",
     "author": "Đổ Thượng Tây Lâu",
